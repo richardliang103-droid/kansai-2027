@@ -165,11 +165,14 @@ def clean_cell(text: str) -> str:
 
 
 def row_of(r: list[str]) -> dict:
+    raw_act = r[2] if len(r) > 2 else ""
+    mm = re.search(r"\[📍\]\((https://www\.google\.com/maps/[^)]+)\)", raw_act)
     cells = [clean_cell(c) for c in r] + [""] * (4 - len(r))
     time = cells[0]
     optional = "（可選）" in time or "(可選)" in time
     time = time.replace("（可選）", "").replace("(可選)", "").strip()
-    return {"time": time, "transport": cells[1], "activity": cells[2], "note": cells[3], "optional": optional}
+    return {"time": time, "transport": cells[1], "activity": cells[2], "note": cells[3],
+            "optional": optional, "map": mm.group(1) if mm else ""}
 
 
 def parse_days(body: str) -> list[dict]:
@@ -507,6 +510,7 @@ HTML = r"""<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   --bg:#F1F2EE; --panel:#FFFFFF; --ink:#101418; --ink-2:#3A4149; --muted:#6B7278;
@@ -1320,6 +1324,22 @@ html[data-theme="light"]{
   footer{background:#fff;color:#333}
 }
 
+.pin{display:inline-block;margin-left:6px;font-size:13px;text-decoration:none;opacity:.85;vertical-align:baseline}
+.pin:hover{opacity:1}
+.daymap{margin:18px 0 6px;border:1px solid var(--rule);background:var(--panel)}
+.daymap__head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.daymap__head b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.daymap__head span{font-size:11px;color:var(--muted)}
+.daymap__canvas{height:300px;width:100%;z-index:0}
+.daymap__chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--rule)}
+.daymap__chips a{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);padding:4px 8px;background:#fff}
+.daymap__chips a:hover{border-color:var(--rule-dark)}
+.daymap__chips i{font-style:normal;font-family:var(--mono);font-size:10px;background:var(--ink);color:#fff;width:16px;height:16px;display:grid;place-items:center;border-radius:50%}
+.dmk{background:none;border:0}
+.dmk span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);font:600 11px/1 var(--mono);color:var(--ink)}
+.dmk.on span{background:var(--ink);color:#fff}
+@media (max-width:640px){.daymap__canvas{height:240px}}
+@media print{.daymap{display:none}}
 </style>
 <script>try{var _t=localStorage.getItem("kansai-theme");if(!_t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches){_t="light";}if(_t==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 </head>
@@ -1428,6 +1448,7 @@ __FOOD_SECTION__
   <div><h4>圖片授權</h4><div class="credits" id="credits"></div></div>
 </div></div></footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const DATA = __DATA__;
 const $ = (s,r=document)=>r.querySelector(s);
@@ -1553,7 +1574,7 @@ DATA.days.forEach(d=>{
         <li class="tl">
           <div class="tl__time">${esc(r.time)}</div>
           <div class="tl__body">
-            <div class="tl__act">${bold(r.activity)}${r.optional?'<span class="tag-opt">可選</span>':""}</div>
+            <div class="tl__act">${bold(r.activity)}${r.map?`<a class="pin" href="${safeUrl(r.map)}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${esc(r.activity)}" title="Google 地圖">📍</a>`:""}${r.optional?'<span class="tag-opt">可選</span>':""}</div>
             ${r.transport && r.transport!=="—" ? `<div class="tl__tr"><span class="mode">移動</span>${bold(r.transport)}</div>`:""}
             ${r.note?`<div class="tl__note">${bold(r.note)}</div>`:""}
           </div>
@@ -1570,6 +1591,34 @@ DATA.days.forEach(d=>{
   }
   renderPlan(d.plans[0],0);
 
+  /* 每日地圖（Leaflet + OSM，無需 API key）；等 section 進 DOM 後再初始化 */
+  const ms = (((DATA.meta.days||{})[String(d.no)]||{}).mapstops) || [];
+  if(ms.length && window.L){
+    const box = el("div","daymap");
+    box.innerHTML = `<div class="daymap__head"><b>本日地圖</b><span>編號＝當天順序；點名稱開 Google 地圖</span></div>
+      <div class="daymap__canvas" id="dm-${d.no}"></div>
+      <div class="daymap__chips">${ms.map((st,i)=>`<a href="${maps(st.q)}" target="_blank" rel="noopener"><i>${i+1}</i>${esc(st.n)}</a>`).join("")}</div>`;
+    host.insertAdjacentHTML("afterend", box.outerHTML);
+    (window.__mapJobs = window.__mapJobs || []).push(() => {
+      const canvas = sec.querySelector("#dm-"+d.no);
+      if(!canvas) return;
+      try {
+        const pts = ms.filter(st=>st.lat && st.lon).map(st=>[st.lat, st.lon]);
+        const map = L.map(canvas, {scrollWheelZoom:false, zoomControl:true}).setView(pts[0]||[34.7,135.5], 12);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap"}).addTo(map);
+        if(pts.length>1) L.polyline(pts, {color:"#101418", weight:2, dashArray:"4 6", opacity:.5}).addTo(map);
+        ms.forEach((st,i)=>{
+          if(!st.lat || !st.lon) return;
+          const ic = L.divIcon({className:"dmk", html:`<span>${i+1}</span>`, iconSize:[22,22], iconAnchor:[11,11]});
+          L.marker([st.lat, st.lon], {icon:ic, title:st.n}).addTo(map)
+            .bindPopup(`<a href="${maps(st.q)}" target="_blank" rel="noopener">${esc(st.n)}</a>`);
+        });
+        if(pts.length) map.fitBounds(pts, {padding:[30,30], maxZoom:14});
+        setTimeout(()=>map.invalidateSize(), 120);
+      } catch(err) { (window.__mapErr=window.__mapErr||[]).push(String(err)); }
+    });
+  }
+
   const mealsHost = sec.querySelector(".meals-host");
   if(d.meals.length){
     mealsHost.appendChild(el("div","sec-head","<span class=\"no\">EAT</span><h2 style=\"font-size:22px\">用餐安排</h2>"));
@@ -1579,7 +1628,7 @@ DATA.days.forEach(d=>{
       const types = [...new Set(m.items.map(i=>i.type).filter(Boolean))];
       box.innerHTML = `<div class="slot">${esc(m.slot)}</div><div class="area">${esc(m.area)}</div>
         ${types.length?`<div class="mtypes">${types.map(t=>`<button type="button" class="mtag" data-t="${esc(t)}" data-goto="${esc(t)}" title="在美食頁篩選「${esc(t)}」">${esc(t)}</button>`).join("")}</div>`:""}
-        <ol>${m.items.map((it,i)=>`<li><div><div class="nm">${esc(it.name)}${i===0?'<span class="pick">首選</span>':""}</div><div class="dt">${it.type?`<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`:""}${esc(it.detail)}</div>${it.links.map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}<a class="maps" href="${maps(it.name)}" target="_blank" rel="noopener">地圖</a></div></li>`).join("")}</ol>
+        <ol>${m.items.map((it,i)=>`<li><div><div class="nm">${esc(it.name)}${i===0?'<span class="pick">首選</span>':""}</div><div class="dt">${it.type?`<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`:""}${esc(it.detail)}</div>${it.links.map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</div></li>`).join("")}</ol>
         ${m.note?`<div class="note">${esc(m.note)}</div>`:""}`;
       grid.appendChild(box);
     });
@@ -1587,6 +1636,7 @@ DATA.days.forEach(d=>{
   }
   dayWrap.appendChild(sec);
 });
+(window.__mapJobs||[]).forEach(f=>f());
 
 /* transport */
 const tb=$("#transport-body");

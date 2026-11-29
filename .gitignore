@@ -2,3 +2,6 @@ _shots/
 assets/_orig/
 .DS_Store
 data.json
+.geocache.json
+.stops.json
+_site_meta_backup
