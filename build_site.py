@@ -216,7 +216,8 @@ def _attach_meal_sources(days: list[dict]) -> list[dict]:
                     links.append({"text": e.get("text") or e.get("label") or "來源", "url": e["url"]})
 
                 # 正規化：tabelog 子頁回主頁；官網／商場／社群標籤校正；去重
-                out, seen = [], set()
+                out, bykey = [], {}
+                RANK = {"官網": 0, "官方": 0, "商場頁": 1, "Tabelog": 2, "預約": 3, "介紹": 4, "網誌": 5}
                 for l in links:
                     url = _canon(l["url"])
                     host = url.split("/")[2] if "//" in url else ""
@@ -224,10 +225,14 @@ def _attach_meal_sources(days: list[dict]) -> list[dict]:
                         l["text"] = HOST_LABEL[host]
                     if host.endswith("osakatonkatsu.com"):
                         l["text"] = "官網"
-                    if url in seen:
-                        continue
-                    seen.add(url)
                     l["url"] = url
+                    key = url.rstrip("/")
+                    if key in bykey:
+                        old = bykey[key]
+                        if RANK.get(l["text"], 9) < RANK.get(old["text"], 9):
+                            old["text"] = l["text"]
+                        continue
+                    bykey[key] = l
                     out.append(l)
 
                 # 同標籤「總站＋分店頁」只留分店頁
@@ -752,7 +757,7 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 [data-theme="dark"] .mealacc{background:#15171A;border-color:#2A2D33}
 [data-theme="dark"] .mealacc__list .lk a{color:#9DA7FF;border-bottom-color:rgba(255,255,255,.22)}
 [data-theme="dark"] .mealacc__list li{border-top-color:#2A2D33}
-@media print{.mealacc{background:#fff!important;border-color:#ccc!important}.mealacc__list .lk a{color:#000!important}.mealacc>summary::after{display:none}}
+@media print{.mealacc{background:#fff!important;border-color:#ccc!important}.mealacc>summary,.mealacc__list .nm{color:#000!important}.mealacc__pick,.mealacc__list .dt,.mealacc .note{color:#333!important}.mealacc__list .lk a{color:#000!important}.mealacc>summary::after{display:none}}
 .tag-opt{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--c,var(--ink));color:var(--c,var(--ink));padding:0 5px;margin-left:8px;vertical-align:2px}
 
 details.notes{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
