@@ -514,16 +514,16 @@ HTML = r"""<!doctype html>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317130f'/%3E%3Ctext x='32' y='44' font-family='serif' font-size='34' fill='%23f0c98a' text-anchor='middle'%3E%E9%97%9C%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   --bg:#F1F2EE; --panel:#FFFFFF; --ink:#101418; --ink-2:#3A4149; --muted:#6B7278;
   --rule:#C8CCC4; --rule-dark:#101418; --accent:#005BAC;
   --d1:#D91E2A; --d2:#E85D04; --d3:#0072BC; --d4:#6F2C91; --d5:#00875A;
-  --sans:"IBM Plex Sans","Noto Sans TC","PingFang TC",-apple-system,sans-serif;
-  --display:"Archivo Black","Noto Sans TC","PingFang TC",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --sans:"Inter","Noto Sans TC","PingFang TC",-apple-system,sans-serif;
+  --display:"Inter","Noto Sans TC","PingFang TC",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   --gut:24px;
   --vermilion:#C4552E;
 }
@@ -1221,10 +1221,10 @@ html[data-theme="light"]{
   .stat:nth-child(2){border-right:0}
   .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--rule)}
   .flight-grid{grid-template-columns:1fr}
-  .card{border-right:0;border-bottom:1px solid var(--ink)}
+  .card{border-right:0;border-bottom:1px solid var(--rule)}
   .card:last-child{border-bottom:0}
   .day__head{grid-template-columns:96px 1fr}
-  .day__no b{font-size:38px}
+  .day__no b{font-size:26px}
   .gallery{grid-template-columns:1fr 1fr}
   .gallery figure:first-child{grid-column:1/-1;aspect-ratio:16/9}
   .gallery:has(figure:nth-child(2):last-child) figure:first-child{grid-column:auto;aspect-ratio:4/3}
@@ -1247,7 +1247,7 @@ html[data-theme="light"]{
   .table-wrap{border:0;background:transparent;overflow:visible}
   table{min-width:0}
   thead{display:none}
-  tbody tr{display:grid;grid-template-columns:1fr;gap:2px;background:var(--panel);border:1px solid var(--ink);padding:11px 13px;margin-bottom:7px}
+  tbody tr{display:grid;grid-template-columns:1fr;gap:2px;background:var(--panel);border:1px solid var(--rule);padding:11px 13px;margin-bottom:7px}
   tbody td{border:0;padding:1px 0}
   tbody td:nth-child(1){font-weight:700}
   tbody td:not(:first-child):before{content:attr(data-label);color:var(--muted);font-family:var(--mono);font-size:10px;margin-right:8px}
@@ -1487,18 +1487,18 @@ const SUN='<svg class="ico ico-sun" viewBox="0 0 16 16" width="13" height="13" a
 const MOON='<svg class="ico ico-moon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.6 5.6 0 1 0 7 7Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 tbtn.innerHTML=SUN+MOON+'<span class="lbl">Light</span>';
 tbtn.setAttribute("aria-label","切換淺色／深色模式");
-const applyTheme=(t)=>{
+const applyTheme=(t,persist)=>{
   document.documentElement.setAttribute("data-theme",t);
   tbtn.querySelector(".lbl").textContent = t==="light" ? "Light" : "Dark";
   tbtn.setAttribute("aria-pressed", t==="light" ? "true":"false");
   const tc=document.querySelector('meta[name="theme-color"]');
   if(tc) tc.setAttribute("content", t==="light" ? "#FFFFFF" : "#010102");
-  try{ localStorage.setItem("kansai-theme",t); }catch(e){}
+  if(persist){ try{ localStorage.setItem("kansai-theme",t); }catch(e){} }
 };
 applyTheme(document.documentElement.getAttribute("data-theme")==="light" ? "light" : "dark");
 tbtn.addEventListener("click",()=>{
   const cur=document.documentElement.getAttribute("data-theme")==="light" ? "light":"dark";
-  applyTheme(cur==="light" ? "dark":"light");
+  applyTheme(cur==="light" ? "dark":"light", true);
 });
 document.querySelector('.navrow').appendChild(tbtn);
 let sections=[];
@@ -1857,8 +1857,13 @@ def render_food_section(food: list[dict]) -> str:
 
         sources = it.get("sources") or []
         if sources:
+            def _label(s):
+                lb = (s.get("label") or "").strip()
+                if any(k in lb for k in ("新增", "既有", "補查", "分享頁", "整理")):
+                    return "參考"
+                return lb or "參考"
             links_html = "".join(
-                f'<a href="{escape(_safe_http_url(s["url"]), quote=True)}" target="_blank" rel="noopener">{escape(s["label"])}</a>'
+                f'<a href="{escape(_safe_http_url(s["url"]), quote=True)}" target="_blank" rel="noopener">{escape(_label(s))}</a>'
                 for s in sources
             )
         elif it.get("source_label"):
@@ -1923,7 +1928,8 @@ def render(data: dict) -> str:
     html = html.replace("__FOOD_COUNT__", str(len(food)))
     html = html.replace("__FOOD_SECTION__", food_section)
     public_meta = {k: v for k, v in data["meta"].items() if k not in ("privacy", "site_url")}
-    payload = json.dumps({**data, "meta": public_meta}, ensure_ascii=False, separators=(",", ":"))
+    public_data = {k: v for k, v in data.items() if k != "food"}
+    payload = json.dumps({**public_data, "meta": public_meta}, ensure_ascii=False, separators=(",", ":"))
     for src, dst in replacements.items():
         payload = payload.replace(src, dst)
     payload = payload.replace("</", "<\\/")
