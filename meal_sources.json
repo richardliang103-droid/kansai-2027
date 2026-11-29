@@ -3,12 +3,20 @@
   {
    "label": "網誌",
    "url": "https://kamatake.com/shop/rinkuu"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/keywords/%E9%87%9C%E3%81%9F%E3%81%91%E3%81%86%E3%81%A9%E3%82%93/tokyo/A1311/kwdLst"
   }
  ],
  "モリタ屋 ルクア イーレ店": [
   {
    "label": "網誌",
    "url": "https://moritaya-kyoto.co.jp/"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/osaka/A2701/A270101/27057176"
   }
  ],
  "大阪とんかつ 道頓堀本店（旧店名 ちよ松）": [
@@ -37,6 +45,10 @@
   {
    "label": "網誌",
    "url": "https://takoyaki-wanaka.com/"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://s.tabelog.com/osaka/A2701/A270202/27002320"
   }
  ],
  "踊りだこ": [
@@ -49,6 +61,10 @@
   {
    "label": "網誌",
    "url": "https://gansopurinya.com/"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://s.tabelog.com/osaka/A2701/A270202/27070618/dtlrvwlst?PG=1&use_type=1"
   }
  ],
  "りくろーおじさん 難波本店": [
@@ -67,24 +83,40 @@
   {
    "label": "網誌",
    "url": "https://www.akiyoshi.co.jp/"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/osaka/A2701/A270101/27002412/dtlrvwlst/B118965830"
   }
  ],
  "伊藤久右衛門 宇治本店茶房": [
   {
    "label": "網誌",
    "url": "https://www.itohkyuemon.co.jp/corporate/shop/uji/sabo"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://s.tabelog.com/kyoto/A2607/A260701/26029818"
   }
  ],
  "通圓 宇治本店": [
   {
    "label": "網誌",
    "url": "https://tsuentea.com"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/kyoto/A2607/A260701/26000727"
   }
  ],
  "中村藤吉本店": [
   {
    "label": "網誌",
    "url": "https://tokichi.jp/pages/stores"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/kyoto/A2607/A260701/26000722"
   }
  ],
  "茶寮都路里 祇園本店": [
@@ -139,12 +171,20 @@
   {
    "label": "官方",
    "url": "https://www.kua-aina.com/shop/110.html"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/tokyo/A1302/A130201/13017114"
   }
  ],
  "PABLO": [
   {
    "label": "官方",
    "url": "https://www.pablo3.com/shop"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/aichi/A2303/A230302/23088974"
   }
  ],
  "RINKU FOOD PARK": [
@@ -157,6 +197,10 @@
   {
    "label": "官方",
    "url": "https://shakeshack.jp/ja/locations/osaka-umeda"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/kanagawa/A1401/A140103/14069063"
   }
  ],
  "THE CITY BAKERY 梅田": [
@@ -175,6 +219,10 @@
   {
    "label": "官方",
    "url": "https://kiwa-group.co.jp/mametora_rinku"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/osaka/A2705/A270503/27014888"
   }
  ],
  "ザ プラチナム ルクア大阪": [
