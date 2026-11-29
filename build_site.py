@@ -88,7 +88,7 @@ def section(body: str, start_pat: str, stop_pat: str = r"\n## ") -> str:
 def parse_bullet(text: str) -> dict:
     clean = re.sub(r"^[-*]\s+", "", text.strip())
     links = extract_links(clean)
-    plain = strip_md_links(clean)
+    plain = LINK_RE.sub("", clean)
     plain = re.sub(r"\*\*(.+?)\*\*", r"\1", plain)
     plain = re.sub(r"\[[ xX]\]\s*", "", plain)
     return {"text": plain.strip(), "links": links, "raw": clean}
@@ -144,7 +144,7 @@ def parse_meals(block: str, day_no: int) -> list[dict]:
             detail = re.sub(r"^[（(]\s*", "", detail)
             if detail.count("）") > detail.count("（"):
                 detail = detail.rstrip("）) ")
-                detail = re.sub(r"）\s*$", "", detail)
+                detail = re.sub(r"）(?=(\s*　?\s*點餐)|\s*$)", "", detail, count=1)
             detail = detail.strip(" （）()")
             missing = (detail.count("（") + detail.count("(")) - (detail.count("）") + detail.count(")"))
             if missing > 0:
@@ -697,6 +697,7 @@ button.mtag:hover{border-color:var(--ink);color:var(--ink)}
 .mtag[data-t*="壽司"],.mtag[data-t*="海鮮"]{border-color:#1F6F8B;color:#1F6F8B}
 .mtag[data-t*="甜點"],.mtag[data-t*="布丁"],.mtag[data-t*="抹茶"],.mtag[data-t*="咖啡"]{border-color:#8A6A3B;color:#8A6A3B}
 .mtag[data-t*="拉麵"],.mtag[data-t*="烏龍"],.mtag[data-t*="茶蕎麥"]{border-color:#4A5568;color:#4A5568}
+.mtag--plain{cursor:default;color:var(--muted);border-color:var(--rule);background:transparent}
 [data-theme="dark"] .mtag[data-t*="壽喜"],[data-theme="dark"] .mtag[data-t*="涮涮"]{border-color:#E0A176;color:#E0A176}
 [data-theme="dark"] .mtag[data-t*="神戶牛"],[data-theme="dark"] .mtag[data-t*="燒肉"]{border-color:#E08A96;color:#E08A96}
 [data-theme="dark"] .mtag[data-t*="壽司"],[data-theme="dark"] .mtag[data-t*="海鮮"]{border-color:#7FC3D9;color:#7FC3D9}
@@ -1221,8 +1222,8 @@ html[data-theme="light"]{
   .stat:nth-child(2){border-right:0}
   .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--rule)}
   .flight-grid{grid-template-columns:1fr}
-  .card{border-right:0;border-bottom:1px solid var(--rule)}
-  .card:last-child{border-bottom:0}
+  .card{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .card:last-child{border-bottom:1px solid var(--rule)}
   .day__head{grid-template-columns:96px 1fr}
   .day__no b{font-size:26px}
   .gallery{grid-template-columns:1fr 1fr}
@@ -1377,7 +1378,7 @@ html[data-theme="light"]{
           <span><b>4</b> NIGHTS</span>
           <span>梅田 <b>⇄</b> 京都・宇治</span>
           <span>梅田 <b>⇄</b> 神戶</span>
-          <span>梅田 <b>⇄</b> 宇治</span>
+          <span>大阪市區 <b>＋</b> 梅田</span>
         </div>
       </div>
       <div class="ticket">
@@ -1639,8 +1640,8 @@ DATA.days.forEach(d=>{
       const box = el("div","meal");
       const types = [...new Set(m.items.map(i=>i.type).filter(Boolean))];
       box.innerHTML = `<div class="slot">${esc(m.slot)}</div><div class="area">${esc(m.area)}</div>
-        ${types.filter(t=>!/飯店|早餐|便利|美食街/.test(t)).length?`<div class="mtypes">${types.filter(t=>!/飯店|早餐|便利|美食街/.test(t)).map(t=>`<button type="button" class="mtag" data-t="${esc(t)}" data-goto="${esc(t)}" title="在美食頁篩選「${esc(t)}」">${esc(t)}</button>`).join("")}</div>`:""}
-        <ol>${m.items.map((it,i)=>`<li><div><div class="nm">${esc(it.name)}${i===0?'<span class="pick">首選</span>':""}</div><div class="dt">${it.type?`<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`:""}${esc(it.detail)}</div>${it.links.map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</div></li>`).join("")}</ol>
+        ${types.filter(t=>!/飯店|早餐|便利|美食街|自助餐/.test(t)).length?`<div class="mtypes">${types.filter(t=>!/飯店|早餐|便利|美食街|自助餐/.test(t)).map(t=>`<button type="button" class="mtag" data-t="${esc(t)}" data-goto="${esc(t)}" title="在美食頁篩選「${esc(t)}」">${esc(t)}</button>`).join("")}</div>`:""}
+        <ol>${m.items.map((it,i)=>`<li><div><div class="nm">${esc(it.name)}${i===0?'<span class="pick">首選</span>':""}</div><div class="dt">${it.type? (/飯店|早餐|便利|美食街|自助餐/.test(it.type) ? `<span class="mtag mtag--plain">${esc(it.type)}</span>` : `<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`) : ""}${esc(it.detail)}</div>${it.links.map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</div></li>`).join("")}</ol>
         ${m.note?`<div class="note">${esc(m.note)}</div>`:""}`;
       grid.appendChild(box);
     });
@@ -1749,7 +1750,9 @@ const pb=$("#practices-body");
   document.addEventListener("click", (e)=>{
     const t = e.target.closest(".mtag[data-goto]");
     if(!t) return;
-    const ALIAS = {"豬饅頭":"豬肉包","速食":"漢堡","和菓子":"甜點","美食街":"定食","起司塔":"甜點","自助餐":"自助餐","炸蝦":"天婦羅","抹茶甜點":"甜點"};
+    if(NOT_FOOD.test(t.dataset.goto||"")) return;
+    const ALIAS = {"豬饅頭":"豬肉包","速食":"漢堡","和菓子":"甜點","起司塔":"甜點","炸蝦":"天婦羅","抹茶甜點":"甜點","とんかつ":"炸物","回転寿司":"壽司","串炸":"炸物"};
+    const NOT_FOOD = /飯店|早餐|便利|美食街|自助餐/;
     const want = ALIAS[t.dataset.goto] || t.dataset.goto || "";
     const head = want.split(/[／/]/)[0].trim();
     if(searchEl && searchEl.value){ searchEl.value = ""; searchEl.dispatchEvent(new Event("input")); }
