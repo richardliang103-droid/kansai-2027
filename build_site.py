@@ -91,6 +91,12 @@ def parse_bullet(text: str) -> dict:
     plain = LINK_RE.sub("", clean)
     plain = re.sub(r"\*\*(.+?)\*\*", r"\1", plain)
     plain = re.sub(r"\[[ xX]\]\s*", "", plain)
+    plain = re.sub(r"[｜|](\s*[｜|])+", "｜", plain)
+    plain = re.sub(r"(\s*[｜|/／]\s*)+$", "", plain)
+    plain = re.sub(r"\s+([；。，、])", r"\1", plain)
+    plain = re.sub(r"^[\s｜|/／]+|[\s｜|/／]+$", "", plain)
+    if not plain.strip("｜|/／ 　"):
+        plain = ""
     return {"text": plain.strip(), "links": links, "raw": clean}
 
 
@@ -138,6 +144,8 @@ def parse_meals(block: str, day_no: int) -> list[dict]:
             name = nm.group(1) if nm else strip_md_links(part)[:18]
             detail = LINK_RE.sub("", part)
             detail = re.sub(r"\*\*.+?\*\*", "", detail)
+            detail = re.sub(r"\s+([；。，、])", r"\1", detail)
+            detail = re.sub(r"(\s*[｜|/／]\s*)+$", "", detail)
             for _ in range(3):
                 detail = re.sub(r"[。；;、\s]*(官方|介紹|預約|Map|地圖|官網)[。；;、\s]*$", "", detail)
             detail = detail.strip(" 　。；;、")
@@ -1750,9 +1758,9 @@ const pb=$("#practices-body");
   document.addEventListener("click", (e)=>{
     const t = e.target.closest(".mtag[data-goto]");
     if(!t) return;
-    if(NOT_FOOD.test(t.dataset.goto||"")) return;
     const ALIAS = {"豬饅頭":"豬肉包","速食":"漢堡","和菓子":"甜點","起司塔":"甜點","炸蝦":"天婦羅","抹茶甜點":"甜點","とんかつ":"炸物","回転寿司":"壽司","串炸":"炸物"};
     const NOT_FOOD = /飯店|早餐|便利|美食街|自助餐/;
+    if(NOT_FOOD.test(t.dataset.goto||"")) return;
     const want = ALIAS[t.dataset.goto] || t.dataset.goto || "";
     const head = want.split(/[／/]/)[0].trim();
     if(searchEl && searchEl.value){ searchEl.value = ""; searchEl.dispatchEvent(new Event("input")); }
