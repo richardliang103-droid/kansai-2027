@@ -706,6 +706,7 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 .mealacc__n{color:var(--muted);font-size:11.5px}
 .mealacc>summary::after{content:"▾";margin-left:auto;color:var(--accent);font-family:var(--mono);font-size:12px;transition:transform .18s ease}
 .mealacc[open]>summary::after{transform:rotate(180deg)}
+.mealacc:not([open])>.mealacc__list,.mealacc:not([open])>.note{display:none}
 .mealacc__list{margin:0;padding:0 11px 9px;list-style:none;display:grid;gap:9px}
 .mealacc__list li{border-top:1px solid var(--rule);padding-top:9px}
 .mealacc__list .nm{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
