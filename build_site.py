@@ -132,7 +132,7 @@ def parse_meals(block: str, day_no: int) -> list[dict]:
             # a trailing sentence after 。 is a meal-level note, not part of the shop
             head, dot, tail = part.partition("。")
             if dot and tail.strip():
-                extra.append(tail.strip())
+                extra.append(strip_md_links(tail).strip())
                 part = head
             nm = re.search(r"\*\*(.+?)\*\*", part)
             name = nm.group(1) if nm else strip_md_links(part)[:18]
@@ -1455,7 +1455,7 @@ const $ = (s,r=document)=>r.querySelector(s);
 const el = (tag, cls, html) => { const n=document.createElement(tag); if(cls)n.className=cls; if(html!=null)n.innerHTML=html; return n; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => /^https?:\/\//i.test(String(u||"")) ? esc(u) : "#";
-const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const bold = s => esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 const maps = q => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
 
 /* countdown */
