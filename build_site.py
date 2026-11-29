@@ -1632,7 +1632,7 @@ DATA.days.forEach(d=>{
     return `<details class="mealacc"><summary>
         <span class="mealacc__slot">${esc(m.slot)}</span>
         <b>${esc(items.length === 1 ? first : (m.area || ""))}</b>
-        ${items.length > 1 ? `<span class="mealacc__pick">首選 ${esc(first)}</span><span class="mealacc__n">${items.length} 個選項</span>` : `<span class="mealacc__n">1 家</span>`}
+        ${items.length > 1 ? `<span class="mealacc__pick">首選 ${esc(first)}</span><span class="mealacc__n">${items.length} 個選項</span>` : `<span class="mealacc__n">1 家</span>`}</summary>
       <ol class="mealacc__list">${items.map((it,i)=>`<li>
         <div class="nm">${esc(it.name)}${(i===0 && items.length>1)?'<span class="pick">首選</span>':""}</div>
         <div class="dt">${it.type ? (/飯店|早餐|便利|美食街|自助餐/.test(it.type) ? `<span class="mtag mtag--plain">${esc(it.type)}</span>` : `<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`) : ""}${esc(it.detail)}</div>
