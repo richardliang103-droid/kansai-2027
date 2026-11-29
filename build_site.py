@@ -136,7 +136,7 @@ def parse_meals(block: str, day_no: int) -> list[dict]:
                 part = head
             nm = re.search(r"\*\*(.+?)\*\*", part)
             name = nm.group(1) if nm else strip_md_links(part)[:18]
-            detail = strip_md_links(part)
+            detail = LINK_RE.sub("", part)
             detail = re.sub(r"\*\*.+?\*\*", "", detail)
             for _ in range(3):
                 detail = re.sub(r"[。；;、\s]*(官方|介紹|預約|Map|地圖|官網)[。；;、\s]*$", "", detail)
@@ -144,6 +144,7 @@ def parse_meals(block: str, day_no: int) -> list[dict]:
             detail = re.sub(r"^[（(]\s*", "", detail)
             if detail.count("）") > detail.count("（"):
                 detail = detail.rstrip("）) ")
+                detail = re.sub(r"）\s*$", "", detail)
             detail = detail.strip(" （）()")
             missing = (detail.count("（") + detail.count("(")) - (detail.count("）") + detail.count(")"))
             if missing > 0:
@@ -352,20 +353,22 @@ CAT_GROUPS = [
     ("烏龍麵", ["烏龍"]),
     ("大阪燒", ["大阪燒", "蔥燒"]),
     ("章魚燒", ["章魚燒", "明石燒"]),
-    ("麵類", ["蕎麥", "麵類"]),
+    ("麵類", ["蕎麥", "麵類", "茶蕎麥"]),
     ("炸物", ["串炸", "天婦羅", "豬排", "炸"]),
-    ("中華", ["中華", "餃子", "肉包", "河豚"]),
+    ("中華", ["中華", "餃子", "肉包"]),
     ("洋食", ["洋食", "漢堡", "咖哩", "牛排", "鐵板"]),
-    ("和食", ["鰻魚", "京料理", "定食", "食堂", "海鮮", "蔬食", "湯豆腐", "螃蟹", "丼"]),
+    ("和食", ["鰻魚", "京料理", "定食", "食堂", "海鮮", "蔬食", "湯豆腐", "螃蟹", "河豚", "丼"]),
     ("居酒屋", ["居酒屋", "串燒"]),
-    ("甜點", ["甜點", "布丁", "抹茶", "和菓子", "麵包", "鬆餅", "巧克力", "茶房", "茶蕎麥"]),
     ("咖啡", ["咖啡", "喫茶"]),
+    ("甜點", ["甜點", "布丁", "抹茶", "和菓子", "麵包", "鬆餅", "巧克力", "茶房"]),
     ("小吃", ["小吃", "B 級", "關東煮"]),
 ]
 
 
 def cat_group(cat: str) -> str:
     """把店家自己的類型字串收斂成固定的篩選分組（順序即優先序）。"""
+    if "蕎麥" in cat and "拉麵" in cat:
+        return "麵類"
     for group, keys in CAT_GROUPS:
         if any(k in cat for k in keys):
             return group
@@ -505,7 +508,7 @@ HTML = r"""<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2027 關西 5 天 4 夜｜家庭行程">
-<meta property="og:description" content="大阪梅田為基地，一天京都、一天神戶、一天宇治。二大一小，慢慢走、好好吃。">
+<meta property="og:description" content="大阪梅田為基地：一天大阪市區、一天京都＋宇治、一天神戶。二大一小，慢慢走、好好吃。">
 <meta property="og:image" content="__SITE_URL__assets/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317130f'/%3E%3Ctext x='32' y='44' font-family='serif' font-size='34' fill='%23f0c98a' text-anchor='middle'%3E%E9%97%9C%3C/text%3E%3C/svg%3E">
@@ -522,6 +525,7 @@ HTML = r"""<!doctype html>
   --display:"Archivo Black","Noto Sans TC","PingFang TC",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   --gut:24px;
+  --vermilion:#C4552E;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -693,6 +697,11 @@ button.mtag:hover{border-color:var(--ink);color:var(--ink)}
 .mtag[data-t*="壽司"],.mtag[data-t*="海鮮"]{border-color:#1F6F8B;color:#1F6F8B}
 .mtag[data-t*="甜點"],.mtag[data-t*="布丁"],.mtag[data-t*="抹茶"],.mtag[data-t*="咖啡"]{border-color:#8A6A3B;color:#8A6A3B}
 .mtag[data-t*="拉麵"],.mtag[data-t*="烏龍"],.mtag[data-t*="茶蕎麥"]{border-color:#4A5568;color:#4A5568}
+[data-theme="dark"] .mtag[data-t*="壽喜"],[data-theme="dark"] .mtag[data-t*="涮涮"]{border-color:#E0A176;color:#E0A176}
+[data-theme="dark"] .mtag[data-t*="神戶牛"],[data-theme="dark"] .mtag[data-t*="燒肉"]{border-color:#E08A96;color:#E08A96}
+[data-theme="dark"] .mtag[data-t*="壽司"],[data-theme="dark"] .mtag[data-t*="海鮮"]{border-color:#7FC3D9;color:#7FC3D9}
+[data-theme="dark"] .mtag[data-t*="甜點"],[data-theme="dark"] .mtag[data-t*="布丁"],[data-theme="dark"] .mtag[data-t*="抹茶"],[data-theme="dark"] .mtag[data-t*="咖啡"]{border-color:#D9B77A;color:#D9B77A}
+[data-theme="dark"] .mtag[data-t*="拉麵"],[data-theme="dark"] .mtag[data-t*="烏龍"],[data-theme="dark"] .mtag[data-t*="茶蕎麥"]{border-color:#A9B6C6;color:#A9B6C6}
 .meal .maps{color:var(--muted);border-bottom:1px dotted var(--muted)}
 
 /* tables */
@@ -1281,8 +1290,9 @@ html[data-theme="light"]{
 .food-cat{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.02em}
 .food-sig{font-size:13.5px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .food-note{font-size:12.5px;line-height:1.55;color:var(--ink-2)}
-.food-note--trunc{cursor:help}
-.food-note__full{display:none}
+.food-note--trunc{cursor:default}
+.food-note__short{display:none}
+.food-note__full{display:inline}
 .food-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--rule);display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .food-price{font-family:var(--mono);font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
 .food-links{display:inline-flex;gap:8px;flex-wrap:wrap;margin-left:auto}
@@ -1334,12 +1344,12 @@ html[data-theme="light"]{
 .daymap__head span{font-size:11px;color:var(--muted)}
 .daymap__canvas{height:300px;width:100%;z-index:0}
 .daymap__chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--rule)}
-.daymap__chips a{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);padding:4px 8px;background:#fff}
+.daymap__chips a{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);padding:4px 8px;background:var(--panel)}
 .daymap__chips a:hover{border-color:var(--rule-dark)}
-.daymap__chips i{font-style:normal;font-family:var(--mono);font-size:10px;background:var(--ink);color:#fff;width:16px;height:16px;display:grid;place-items:center;border-radius:50%}
+.daymap__chips i{font-style:normal;font-family:var(--mono);font-size:10px;background:var(--ink);color:var(--panel);width:16px;height:16px;display:grid;place-items:center;border-radius:50%}
 .dmk{background:none;border:0}
-.dmk span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);font:600 11px/1 var(--mono);color:var(--ink)}
-.dmk.on span{background:var(--ink);color:#fff}
+.dmk span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #101418;font:600 11px/1 var(--mono);color:#101418}
+.dmk.on span{background:#101418;color:#fff}
 @media (max-width:640px){.daymap__canvas{height:240px}}
 @media print{.daymap{display:none}}
 </style>
@@ -1360,12 +1370,12 @@ html[data-theme="light"]{
       <div class="hero__main">
         <div class="kicker">KANSAI · JAPAN · FAMILY TRIP</div>
         <h1>KANSAI<span class="cn">關西 2027</span></h1>
-        <p class="lede">大阪梅田為基地，一天京都、一天神戶、一天宇治。<span class="nw">二大一小</span>，<span class="nw">慢慢走、好好吃。</span></p>
+        <p class="lede">大阪梅田為基地：一天大阪市區、一天京都＋宇治、一天神戶。<span class="nw">二大一小</span>，<span class="nw">慢慢走、好好吃。</span></p>
         <div class="hero-cta"><a class="btn btn-primary" href="#day-1">查看 5 天行程</a><a class="btn btn-secondary" href="#checklist">行前清單</a></div>
         <div class="dest">
           <span><b>5</b> DAYS</span>
           <span><b>4</b> NIGHTS</span>
-          <span>梅田 <b>⇄</b> 京都</span>
+          <span>梅田 <b>⇄</b> 京都・宇治</span>
           <span>梅田 <b>⇄</b> 神戶</span>
           <span>梅田 <b>⇄</b> 宇治</span>
         </div>
@@ -1629,7 +1639,7 @@ DATA.days.forEach(d=>{
       const box = el("div","meal");
       const types = [...new Set(m.items.map(i=>i.type).filter(Boolean))];
       box.innerHTML = `<div class="slot">${esc(m.slot)}</div><div class="area">${esc(m.area)}</div>
-        ${types.length?`<div class="mtypes">${types.map(t=>`<button type="button" class="mtag" data-t="${esc(t)}" data-goto="${esc(t)}" title="在美食頁篩選「${esc(t)}」">${esc(t)}</button>`).join("")}</div>`:""}
+        ${types.filter(t=>!/飯店|早餐|便利|美食街/.test(t)).length?`<div class="mtypes">${types.filter(t=>!/飯店|早餐|便利|美食街/.test(t)).map(t=>`<button type="button" class="mtag" data-t="${esc(t)}" data-goto="${esc(t)}" title="在美食頁篩選「${esc(t)}」">${esc(t)}</button>`).join("")}</div>`:""}
         <ol>${m.items.map((it,i)=>`<li><div><div class="nm">${esc(it.name)}${i===0?'<span class="pick">首選</span>':""}</div><div class="dt">${it.type?`<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`:""}${esc(it.detail)}</div>${it.links.map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</div></li>`).join("")}</ol>
         ${m.note?`<div class="note">${esc(m.note)}</div>`:""}`;
       grid.appendChild(box);
@@ -1739,9 +1749,11 @@ const pb=$("#practices-body");
   document.addEventListener("click", (e)=>{
     const t = e.target.closest(".mtag[data-goto]");
     if(!t) return;
-    const want = t.dataset.goto || "";
+    const ALIAS = {"豬饅頭":"豬肉包","速食":"漢堡","和菓子":"甜點","美食街":"定食","起司塔":"甜點","自助餐":"自助餐","炸蝦":"天婦羅","抹茶甜點":"甜點"};
+    const want = ALIAS[t.dataset.goto] || t.dataset.goto || "";
     const head = want.split(/[／/]/)[0].trim();
     if(searchEl && searchEl.value){ searchEl.value = ""; searchEl.dispatchEvent(new Event("input")); }
+    regionBtns.find(b=>b.dataset.region==="全部")?.click();
     const pick = catBtns.find(b=>b.dataset.cat === want)
       || catBtns.find(b=>{ const c=b.dataset.cat||""; return c && c !== "全部類型" && (want.includes(c) || c.includes(head)); });
     if(pick){
