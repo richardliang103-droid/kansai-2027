@@ -704,14 +704,14 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 .mealacc__slot{font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--accent);border:1px solid currentColor;padding:3px 5px;text-transform:uppercase}
 .mealacc__pick{color:var(--ink-2)}
 .mealacc__n{color:var(--muted);font-size:11.5px}
-.mealacc__hint{margin-left:auto;color:var(--accent);font-size:11.5px;font-family:var(--mono)}
-.mealacc[open] .mealacc__hint{visibility:hidden}
+.mealacc>summary::after{content:"▾";margin-left:auto;color:var(--accent);font-family:var(--mono);font-size:12px;transition:transform .18s ease}
+.mealacc[open]>summary::after{transform:rotate(180deg)}
 .mealacc__list{margin:0;padding:0 11px 9px;list-style:none;display:grid;gap:9px}
 .mealacc__list li{border-top:1px solid var(--rule);padding-top:9px}
 .mealacc__list .nm{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mealacc__list .dt{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.65}
 .mealacc__list .lk{display:flex;flex-wrap:wrap;gap:9px;margin-top:5px;font-size:11px}
-.mealacc__list .lk a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(0,0,0,.18);padding-bottom:1px}
+.mealacc__list .lk a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(0,0,0,.18);padding:3px 2px}
 .mealacc .note{font-size:12px;color:var(--muted);padding:0 11px 10px;line-height:1.6}
 .tl--meal .tl__time{color:var(--accent);font:600 12px/1.4 var(--mono)}
 .tag-opt{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--c,var(--ink));color:var(--c,var(--ink));padding:0 5px;margin-left:8px;vertical-align:2px}
@@ -1632,11 +1632,10 @@ DATA.days.forEach(d=>{
         <span class="mealacc__slot">${esc(m.slot)}</span>
         <b>${esc(items.length === 1 ? first : (m.area || ""))}</b>
         ${items.length > 1 ? `<span class="mealacc__pick">首選 ${esc(first)}</span><span class="mealacc__n">${items.length} 個選項</span>` : `<span class="mealacc__n">1 家</span>`}
-        <span class="mealacc__hint">展開</span></summary>
       <ol class="mealacc__list">${items.map((it,i)=>`<li>
         <div class="nm">${esc(it.name)}${(i===0 && items.length>1)?'<span class="pick">首選</span>':""}</div>
         <div class="dt">${it.type ? (/飯店|早餐|便利|美食街|自助餐/.test(it.type) ? `<span class="mtag mtag--plain">${esc(it.type)}</span>` : `<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`) : ""}${esc(it.detail)}</div>
-        <div class="lk">${(it.links||[]).map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</div>
+        <div class="lk">${(it.links||[]).map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text === "官方" ? "官網" : l.text)}</a>`).join("")}</div>
       </li>`).join("")}</ol>
       ${m.note?`<div class="note">${esc(m.note)}</div>`:""}</details>`;
   };
