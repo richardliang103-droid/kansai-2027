@@ -17,12 +17,12 @@
  ],
  "大阪とんかつ 道頓堀本店（旧店名 ちよ松）": [
   {
-   "label": "網誌",
+   "label": "官方",
    "url": "https://osakatonkatsu.com/shop/dotonbori-honten"
   },
   {
-   "label": "網誌",
-   "url": "https://www.threads.com/@eat_toohsien/post/DbszFQeCHTE"
+   "label": "Tabelog",
+   "url": "https://tabelog.com/osaka/A2701/A270202/27128646"
   }
  ],
  "大起水產迴轉壽司 道頓堀店": [
@@ -173,16 +173,6 @@
    "url": "https://www.kua-aina.com/shop/110.html"
   }
  ],
- "PABLO": [
-  {
-   "label": "官方",
-   "url": "https://www.pablo3.com/shop"
-  },
-  {
-   "label": "Tabelog",
-   "url": "https://tabelog.com/osaka/A2701/A270201/27066967"
-  }
- ],
  "RINKU FOOD PARK": [
   {
    "label": "Tabelog",
@@ -301,6 +291,15 @@
    "url": "https://www.hankyu-hotel.com/hotel/respire/osaka/restaurants/cuoca/breakfast2"
   }
  ],
- "大阪とんかつ 道頓堀本店": [],
- "モーリヤ 本店": []
+ "モーリヤ 本店": [],
+ "PABLO 心齋橋店": [
+  {
+   "label": "官方",
+   "url": "https://www.pablo3.com/shop"
+  },
+  {
+   "label": "Tabelog",
+   "url": "https://tabelog.com/osaka/A2701/A270201/27066967"
+  }
+ ]
 }

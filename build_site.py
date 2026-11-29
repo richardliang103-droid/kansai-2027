@@ -194,30 +194,50 @@ def _attach_meal_sources(days: list[dict]) -> list[dict]:
     except (OSError, ValueError):
         return days
     def _canon(u: str) -> str:
-        u = u.split("?")[0].rstrip("/")
-        return re.sub(r"/(dtlrvwlst|dtlmenu|dtlphotolst|menu)(/.*)?$", "", u)
+        """只把 tabelog 的評論／菜單／照片子頁導回店家主頁；其他網域（含地圖 query）原樣保留。"""
+        if "tabelog.com" not in u:
+            return u
+        base = u.split("?")[0].rstrip("/")
+        return re.sub(r"/(dtlrvwlst|dtlmenu|dtlphotolst|menu)(/.*)?$", "", base)
+
+    HOST_LABEL = {
+        "osakatonkatsu.com": "官網",
+        "threads.com": "社群",
+        "www.threads.com": "社群",
+        "premiumoutlets.co.jp": "商場頁",
+        "www.premiumoutlets.co.jp": "商場頁",
+    }
 
     for d in days:
         for m in d.get("meals", []):
             for it in m.get("items", []):
-                extra = src.get(it["name"]) or []
-                # 既有連結去重、標籤校正（官網被誤標成網誌）
-                seen: dict[str, dict] = {}
-                for l in it.get("links", []):
-                    l["url"] = _canon(l["url"])
-                    if "osakatonkatsu.com" in l["url"] and l.get("text") == "網誌":
+                links = [dict(l) for l in it.get("links", [])]
+                for e in (src.get(it["name"]) or []):
+                    links.append({"text": e.get("text") or e.get("label") or "來源", "url": e["url"]})
+
+                # 正規化：tabelog 子頁回主頁；官網／商場／社群標籤校正；去重
+                out, seen = [], set()
+                for l in links:
+                    url = _canon(l["url"])
+                    host = url.split("/")[2] if "//" in url else ""
+                    if host in HOST_LABEL and l["text"] in ("網誌", "官方", "Tabelog", "介紹"):
+                        l["text"] = HOST_LABEL[host]
+                    if host.endswith("osakatonkatsu.com"):
                         l["text"] = "官網"
-                    seen.setdefault(l["url"], l)
-                it["links"] = list(seen.values())
-                have = set(seen)
-                for e in extra:
-                    e_url = _canon(e["url"])
-                    if e_url not in have:
-                        it.setdefault("links", []).append({
-                            "text": e.get("text") or e.get("label") or "來源",
-                            "url": e_url,
-                        })
-                        have.add(e_url)
+                    if url in seen:
+                        continue
+                    seen.add(url)
+                    l["url"] = url
+                    out.append(l)
+
+                # 同標籤「總站＋分店頁」只留分店頁
+                for label in ("官網", "官方", "商場頁"):
+                    same = [l for l in out if l["text"] == label]
+                    for a in list(same):
+                        if any(b is not a and b["url"].startswith(a["url"].rstrip("/") + "/") for b in same):
+                            if a in out:
+                                out.remove(a)
+                it["links"] = out
     return days
 
 
@@ -732,7 +752,7 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 [data-theme="dark"] .mealacc{background:#15171A;border-color:#2A2D33}
 [data-theme="dark"] .mealacc__list .lk a{color:#9DA7FF;border-bottom-color:rgba(255,255,255,.22)}
 [data-theme="dark"] .mealacc__list li{border-top-color:#2A2D33}
-@media print{.mealacc:not([open])>.mealacc__list{display:grid!important}.mealacc:not([open])>.note{display:block!important}.mealacc>summary::after{display:none}}
+@media print{.mealacc{background:#fff!important;border-color:#ccc!important}.mealacc__list .lk a{color:#000!important}.mealacc>summary::after{display:none}}
 .tag-opt{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--c,var(--ink));color:var(--c,var(--ink));padding:0 5px;margin-left:8px;vertical-align:2px}
 
 details.notes{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
@@ -1625,6 +1645,16 @@ DATA.hotel.items.slice(0,5).forEach(it=>{
 
 /* days */
 const dayWrap = $("#days");
+// 列印時展開用餐卡（<details> 內容無法只用 CSS 展開）
+  if(!window.__mealPrint){
+    window.__mealPrint = 1;
+    addEventListener("beforeprint", ()=>{
+      document.querySelectorAll("details.mealacc").forEach(x=>{ if(!x.open){ x.dataset.printopen = "1"; x.open = true; } });
+    });
+    addEventListener("afterprint", ()=>{
+      document.querySelectorAll("details.mealacc[data-printopen]").forEach(x=>{ x.open = false; delete x.dataset.printopen; });
+    });
+  }
 DATA.days.forEach(d=>{
   const sec = el("section","day"); sec.id="day-"+d.no;
   const cfg = Object.assign({}, (DATA.meta.days||{})[String(d.no)] || {});
@@ -1688,7 +1718,7 @@ DATA.days.forEach(d=>{
       if(best >= 0 && bestD <= 25){ usedRow.add(best); mealForRow.set(p.rows[best], m); return; }
       const j = p.rows.findIndex((r,k)=> !usedRow.has(k) && (((r.activity||"")+(r.note||"")).includes(m.slot)));
       if(j >= 0){ usedRow.add(j); mealForRow.set(p.rows[j], m); return; }
-      standalone.push({time: anchor || "", activity: "", transport: "", note: "", __meal: m});
+      standalone.push({time: anchor || "", activity: m.slot, transport: "", note: "", __meal: m});
     });
     const rowsX = [...p.rows, ...standalone].sort((a,b)=>{
       const x = t2m(a.time), y = t2m(b.time);
