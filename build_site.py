@@ -1643,9 +1643,23 @@ DATA.days.forEach(d=>{
   const renderPlan = (p, idx) => {
     host.querySelectorAll(".plan-body").forEach(n=>n.remove());
     const body = el("div","plan-body");
+    const ANCHOR = {
+      "1": {"午餐":"11:50", "晚餐":"18:30"},
+      "2": {"早餐":"08:30", "午餐":"11:30", "點心":"15:00", "晚餐":"18:30"},
+      "3": {"早餐":"07:45", "點心":"10:40", "午餐":"13:00", "晚餐":"17:40"},
+      "4": {"早餐":"08:00", "午餐":"11:15", "晚餐":"18:45"},
+      "5": {"早餐":"08:00", "午餐":"12:30"}
+    };
+    const t2m = (t)=>{ const mm=String(t||"").match(/(\d{1,2}):(\d{2})/); return mm ? (+mm[1])*60 + (+mm[2]) : -1; };
     const usedRow = {}; const mealFor = {};
+    const anchors = ANCHOR[String(d.no)] || {};
     (d.meals||[]).forEach(m=>{
-      const j = p.rows.findIndex((r,k)=> !usedRow[k] && (((r.activity||"")+(r.note||"")).includes(m.slot)));
+      let j = -1;
+      if(anchors[m.slot]){
+        const target = t2m(anchors[m.slot]);
+        p.rows.forEach((r,k)=>{ if(usedRow[k]) return; const st=t2m(r.time); if(st>=0 && st<=target) j=k; });
+      }
+      if(j < 0) j = p.rows.findIndex((r,k)=> !usedRow[k] && (((r.activity||"")+(r.note||"")).includes(m.slot)));
       if(j >= 0){ usedRow[j] = 1; mealFor[j] = m; }
     });
     const leftover = (d.meals||[]).filter(m=> !Object.values(mealFor).includes(m));
