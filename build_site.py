@@ -186,6 +186,28 @@ def row_of(r: list[str]) -> dict:
             "optional": optional, "map": mm.group(1) if mm else ""}
 
 
+def _attach_meal_sources(days: list[dict]) -> list[dict]:
+    """每道餐點補上可點來源（網誌／Tabelog／官方），資料存在 meal_sources.json。"""
+    path = ROOT / "meal_sources.json"
+    try:
+        src = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return days
+    for d in days:
+        for m in d.get("meals", []):
+            for it in m.get("items", []):
+                extra = src.get(it["name"]) or []
+                have = {l["url"] for l in it.get("links", [])}
+                for e in extra:
+                    if e["url"] not in have:
+                        it.setdefault("links", []).append({
+                            "text": e.get("text") or e.get("label") or "來源",
+                            "url": e["url"],
+                        })
+                        have.add(e["url"])
+    return days
+
+
 def parse_days(body: str) -> list[dict]:
     matches = list(DAY_RE.finditer(body))
     days = []
@@ -492,7 +514,7 @@ def build_data(food_note: pathlib.Path | None = None) -> dict:
         "transfer": parse_transfer(body),
         "practices": parse_practices(body),
         "hotel": hotel,
-        "days": parse_days(body),
+        "days": _attach_meal_sources(parse_days(body)),
         "transport": parse_transport(body),
         "tickets": parse_tickets(body),
         "checklist": parse_checklist(body),
@@ -675,6 +697,23 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 .tl__tr{font-size:12.5px;color:var(--ink-2);margin-top:3px}
 .tl__tr .mode{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;border:1px solid var(--rule);padding:0 6px;margin-right:8px;color:var(--muted)}
 .tl__note{font-size:12px;color:var(--muted);margin-top:5px}
+/* 時間軸內的用餐選項（可展開） */
+.mealacc{margin-top:9px;border:1px solid var(--rule);background:var(--panel);border-radius:2px}
+.mealacc>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;font-size:12.5px;color:var(--ink)}
+.mealacc>summary::-webkit-details-marker{display:none}
+.mealacc__slot{font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--accent);border:1px solid currentColor;padding:3px 5px;text-transform:uppercase}
+.mealacc__pick{color:var(--ink-2)}
+.mealacc__n{color:var(--muted);font-size:11.5px}
+.mealacc__hint{margin-left:auto;color:var(--accent);font-size:11.5px;font-family:var(--mono)}
+.mealacc[open] .mealacc__hint{visibility:hidden}
+.mealacc__list{margin:0;padding:0 11px 9px;list-style:none;display:grid;gap:9px}
+.mealacc__list li{border-top:1px solid var(--rule);padding-top:9px}
+.mealacc__list .nm{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mealacc__list .dt{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.65}
+.mealacc__list .lk{display:flex;flex-wrap:wrap;gap:9px;margin-top:5px;font-size:11px}
+.mealacc__list .lk a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(0,0,0,.18);padding-bottom:1px}
+.mealacc .note{font-size:12px;color:var(--muted);padding:0 11px 10px;line-height:1.6}
+.tl--meal .tl__time{color:var(--accent);font:600 12px/1.4 var(--mono)}
 .tag-opt{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--c,var(--ink));color:var(--c,var(--ink));padding:0 5px;margin-left:8px;vertical-align:2px}
 
 details.notes{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
@@ -1581,25 +1620,47 @@ DATA.days.forEach(d=>{
       </div>
       ${gallery?`<div class="gallery">${gallery}</div>`:""}
       <div class="plan-host"></div>
-      <div class="meals-host"></div>
     </div>`;
   const host = sec.querySelector(".plan-host");
   if(d.decision && d.decision.length){
     host.insertAdjacentHTML("beforebegin", `<div class="decision"><b>決策與提醒</b><ul>${d.decision.map(n=>`<li>${bold(n.text)}${n.links.map(l=>` <a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</li>`).join("")}</ul></div>`);
   }
+  const mealAcc = (m) => {
+    const items = m.items || [];
+    const first = items.length ? items[0].name : "";
+    return `<details class="mealacc"><summary>
+        <span class="mealacc__slot">${esc(m.slot)}</span>
+        <b>${esc(items.length === 1 ? first : (m.area || ""))}</b>
+        ${items.length > 1 ? `<span class="mealacc__pick">首選 ${esc(first)}</span><span class="mealacc__n">${items.length} 個選項</span>` : `<span class="mealacc__n">1 家</span>`}
+        <span class="mealacc__hint">展開</span></summary>
+      <ol class="mealacc__list">${items.map((it,i)=>`<li>
+        <div class="nm">${esc(it.name)}${(i===0 && items.length>1)?'<span class="pick">首選</span>':""}</div>
+        <div class="dt">${it.type ? (/飯店|早餐|便利|美食街|自助餐/.test(it.type) ? `<span class="mtag mtag--plain">${esc(it.type)}</span>` : `<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`) : ""}${esc(it.detail)}</div>
+        <div class="lk">${(it.links||[]).map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</div>
+      </li>`).join("")}</ol>
+      ${m.note?`<div class="note">${esc(m.note)}</div>`:""}</details>`;
+  };
   const renderPlan = (p, idx) => {
     host.querySelectorAll(".plan-body").forEach(n=>n.remove());
     const body = el("div","plan-body");
+    const usedRow = {}; const mealFor = {};
+    (d.meals||[]).forEach(m=>{
+      const j = p.rows.findIndex((r,k)=> !usedRow[k] && (((r.activity||"")+(r.note||"")).includes(m.slot)));
+      if(j >= 0){ usedRow[j] = 1; mealFor[j] = m; }
+    });
+    const leftover = (d.meals||[]).filter(m=> !Object.values(mealFor).includes(m));
     body.innerHTML = `${p.name?`<div class="plan-name">${esc(p.name)}</div>`:""}
-      <ul class="timeline">${p.rows.map(r=>`
+      <ul class="timeline">${p.rows.map((r,i)=>`
         <li class="tl">
           <div class="tl__time">${esc(r.time)}</div>
           <div class="tl__body">
             <div class="tl__act">${bold(r.activity)}${r.map?`<a class="pin" href="${safeUrl(r.map)}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${esc(r.activity)}" title="Google 地圖">📍</a>`:""}${r.optional?'<span class="tag-opt">可選</span>':""}</div>
             ${r.transport && r.transport!=="—" ? `<div class="tl__tr"><span class="mode">移動</span>${bold(r.transport)}</div>`:""}
             ${r.note?`<div class="tl__note">${bold(r.note)}</div>`:""}
+            ${mealFor[i]?mealAcc(mealFor[i]):""}
           </div>
-        </li>`).join("")}</ul>
+        </li>`).join("")}${leftover.map(m=>`
+        <li class="tl tl--meal"><div class="tl__time">餐</div><div class="tl__body">${mealAcc(m)}</div></li>`).join("")}</ul>
       ${p.notes.length?`<details class="notes"><summary>行程細節與提醒（${p.notes.length}）</summary><ul>${p.notes.map(n=>`<li>${esc(n.text)}${n.links.map(l=>` <a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</li>`).join("")}</ul></details>`:""}`;
     host.appendChild(body);
     host.querySelectorAll(".plan-tab").forEach((b,i)=>{b.classList.toggle("on",i===idx); b.setAttribute("aria-pressed", i===idx?"true":"false");});
@@ -1640,21 +1701,6 @@ DATA.days.forEach(d=>{
     });
   }
 
-  const mealsHost = sec.querySelector(".meals-host");
-  if(d.meals.length){
-    mealsHost.appendChild(el("div","sec-head","<span class=\"no\">EAT</span><h2 style=\"font-size:22px\">用餐安排</h2>"));
-    const grid = el("div","meals");
-    d.meals.forEach(m=>{
-      const box = el("div","meal");
-      const types = [...new Set(m.items.map(i=>i.type).filter(Boolean))];
-      box.innerHTML = `<div class="slot">${esc(m.slot)}</div><div class="area">${esc(m.area)}</div>
-        ${types.filter(t=>!/飯店|早餐|便利|美食街|自助餐/.test(t)).length?`<div class="mtypes">${types.filter(t=>!/飯店|早餐|便利|美食街|自助餐/.test(t)).map(t=>`<button type="button" class="mtag" data-t="${esc(t)}" data-goto="${esc(t)}" title="在美食頁篩選「${esc(t)}」">${esc(t)}</button>`).join("")}</div>`:""}
-        <ol>${m.items.map((it,i)=>`<li><div><div class="nm">${esc(it.name)}${i===0?'<span class="pick">首選</span>':""}</div><div class="dt">${it.type? (/飯店|早餐|便利|美食街|自助餐/.test(it.type) ? `<span class="mtag mtag--plain">${esc(it.type)}</span>` : `<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`) : ""}${esc(it.detail)}</div>${it.links.map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</div></li>`).join("")}</ol>
-        ${m.note?`<div class="note">${esc(m.note)}</div>`:""}`;
-      grid.appendChild(box);
-    });
-    mealsHost.appendChild(grid);
-  }
   dayWrap.appendChild(sec);
 });
 (window.__mapJobs||[]).forEach(f=>f());
