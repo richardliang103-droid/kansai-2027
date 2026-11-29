@@ -1657,7 +1657,14 @@ DATA.days.forEach(d=>{
       let j = -1;
       if(anchors[m.slot]){
         const target = t2m(anchors[m.slot]);
-        p.rows.forEach((r,k)=>{ if(usedRow[k]) return; const st=t2m(r.time); if(st>=0 && st<=target) j=k; });
+        let best = Infinity;
+        p.rows.forEach((r,k)=>{
+          if(usedRow[k]) return;
+          const st = t2m(r.time);
+          if(st < 0) return;
+          const d2 = Math.abs(st - target);
+          if(d2 < best){ best = d2; j = k; }
+        });
       }
       if(j < 0) j = p.rows.findIndex((r,k)=> !usedRow[k] && (((r.activity||"")+(r.note||"")).includes(m.slot)));
       if(j >= 0){ usedRow[j] = 1; mealFor[j] = m; }
