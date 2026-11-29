@@ -193,18 +193,31 @@ def _attach_meal_sources(days: list[dict]) -> list[dict]:
         src = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return days
+    def _canon(u: str) -> str:
+        u = u.split("?")[0].rstrip("/")
+        return re.sub(r"/(dtlrvwlst|dtlmenu|dtlphotolst|menu)(/.*)?$", "", u)
+
     for d in days:
         for m in d.get("meals", []):
             for it in m.get("items", []):
                 extra = src.get(it["name"]) or []
-                have = {l["url"] for l in it.get("links", [])}
+                # 既有連結去重、標籤校正（官網被誤標成網誌）
+                seen: dict[str, dict] = {}
+                for l in it.get("links", []):
+                    l["url"] = _canon(l["url"])
+                    if "osakatonkatsu.com" in l["url"] and l.get("text") == "網誌":
+                        l["text"] = "官網"
+                    seen.setdefault(l["url"], l)
+                it["links"] = list(seen.values())
+                have = set(seen)
                 for e in extra:
-                    if e["url"] not in have:
+                    e_url = _canon(e["url"])
+                    if e_url not in have:
                         it.setdefault("links", []).append({
                             "text": e.get("text") or e.get("label") or "來源",
-                            "url": e["url"],
+                            "url": e_url,
                         })
-                        have.add(e["url"])
+                        have.add(e_url)
     return days
 
 
@@ -715,6 +728,11 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 .mealacc__list .lk a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(0,0,0,.18);padding:3px 2px}
 .mealacc .note{font-size:12px;color:var(--muted);padding:0 11px 10px;line-height:1.6}
 .tl--meal .tl__time{color:var(--accent);font:600 12px/1.4 var(--mono)}
+.mealacc .pick{font:600 10px/1 var(--mono);letter-spacing:.06em;color:#fff;background:var(--accent);padding:3px 6px;border-radius:2px}
+[data-theme="dark"] .mealacc{background:#15171A;border-color:#2A2D33}
+[data-theme="dark"] .mealacc__list .lk a{color:#9DA7FF;border-bottom-color:rgba(255,255,255,.22)}
+[data-theme="dark"] .mealacc__list li{border-top-color:#2A2D33}
+@media print{.mealacc:not([open])>.mealacc__list{display:grid!important}.mealacc:not([open])>.note{display:block!important}.mealacc>summary::after{display:none}}
 .tag-opt{display:inline-block;font-family:var(--mono);font-size:10px;border:1px solid var(--c,var(--ink));color:var(--c,var(--ink));padding:0 5px;margin-left:8px;vertical-align:2px}
 
 details.notes{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
@@ -1645,43 +1663,48 @@ DATA.days.forEach(d=>{
     const body = el("div","plan-body");
     const ANCHOR = {
       "1": {"午餐":"11:50", "晚餐":"18:30"},
-      "2": {"早餐":"08:30", "午餐":"11:30", "點心":"15:00", "晚餐":"18:30"},
+      "2": {"早餐":"08:30", "午餐":"11:30", "點心":"12:45", "晚餐":"18:30"},
       "3": {"早餐":"07:45", "點心":"10:40", "午餐":"13:00", "晚餐":"17:40"},
-      "4": {"早餐":"08:00", "午餐":"11:15", "晚餐":"18:45"},
+      "4": {"早餐":"07:30", "午餐":"11:15", "晚餐":"19:00"},
       "5": {"早餐":"08:00", "午餐":"12:30"}
     };
     const t2m = (t)=>{ const mm=String(t||"").match(/(\d{1,2}):(\d{2})/); return mm ? (+mm[1])*60 + (+mm[2]) : -1; };
-    const usedRow = {}; const mealFor = {};
+    const usedRow = new Set(); const mealForRow = new Map();
     const anchors = ANCHOR[String(d.no)] || {};
+    const standalone = [];
     (d.meals||[]).forEach(m=>{
-      let j = -1;
-      if(anchors[m.slot]){
-        const target = t2m(anchors[m.slot]);
-        let best = Infinity;
+      const anchor = anchors[m.slot];
+      let best = -1, bestD = Infinity;
+      if(anchor !== undefined){
+        const target = t2m(anchor);
         p.rows.forEach((r,k)=>{
-          if(usedRow[k]) return;
+          if(usedRow.has(k)) return;
           const st = t2m(r.time);
           if(st < 0) return;
-          const d2 = Math.abs(st - target);
-          if(d2 < best){ best = d2; j = k; }
+          const dd = Math.abs(st - target);
+          if(dd < bestD){ bestD = dd; best = k; }
         });
       }
-      if(j < 0) j = p.rows.findIndex((r,k)=> !usedRow[k] && (((r.activity||"")+(r.note||"")).includes(m.slot)));
-      if(j >= 0){ usedRow[j] = 1; mealFor[j] = m; }
+      if(best >= 0 && bestD <= 25){ usedRow.add(best); mealForRow.set(p.rows[best], m); return; }
+      const j = p.rows.findIndex((r,k)=> !usedRow.has(k) && (((r.activity||"")+(r.note||"")).includes(m.slot)));
+      if(j >= 0){ usedRow.add(j); mealForRow.set(p.rows[j], m); return; }
+      standalone.push({time: anchor || "", activity: "", transport: "", note: "", __meal: m});
     });
-    const leftover = (d.meals||[]).filter(m=> !Object.values(mealFor).includes(m));
+    const rowsX = [...p.rows, ...standalone].sort((a,b)=>{
+      const x = t2m(a.time), y = t2m(b.time);
+      return (x < 0 ? 9999 : x) - (y < 0 ? 9999 : y);
+    });
     body.innerHTML = `${p.name?`<div class="plan-name">${esc(p.name)}</div>`:""}
-      <ul class="timeline">${p.rows.map((r,i)=>`
+      <ul class="timeline">${rowsX.map((r,i)=>`
         <li class="tl">
           <div class="tl__time">${esc(r.time)}</div>
           <div class="tl__body">
             <div class="tl__act">${bold(r.activity)}${r.map?`<a class="pin" href="${safeUrl(r.map)}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${esc(r.activity)}" title="Google 地圖">📍</a>`:""}${r.optional?'<span class="tag-opt">可選</span>':""}</div>
             ${r.transport && r.transport!=="—" ? `<div class="tl__tr"><span class="mode">移動</span>${bold(r.transport)}</div>`:""}
             ${r.note?`<div class="tl__note">${bold(r.note)}</div>`:""}
-            ${mealFor[i]?mealAcc(mealFor[i]):""}
+            ${(mealForRow.get(r)||r.__meal)?mealAcc(mealForRow.get(r)||r.__meal):""}
           </div>
-        </li>`).join("")}${leftover.map(m=>`
-        <li class="tl tl--meal"><div class="tl__time">餐</div><div class="tl__body">${mealAcc(m)}</div></li>`).join("")}</ul>
+        </li>`).join("")}</ul>
       ${p.notes.length?`<details class="notes"><summary>行程細節與提醒（${p.notes.length}）</summary><ul>${p.notes.map(n=>`<li>${esc(n.text)}${n.links.map(l=>` <a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</li>`).join("")}</ul></details>`:""}`;
     host.appendChild(body);
     host.querySelectorAll(".plan-tab").forEach((b,i)=>{b.classList.toggle("on",i===idx); b.setAttribute("aria-pressed", i===idx?"true":"false");});

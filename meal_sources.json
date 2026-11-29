@@ -1,18 +1,14 @@
 {
  "釜たけうどん": [
   {
-   "label": "網誌",
-   "url": "https://kamatake.com/shop/rinkuu"
-  },
-  {
    "label": "Tabelog",
-   "url": "https://tabelog.com/keywords/%E9%87%9C%E3%81%9F%E3%81%91%E3%81%86%E3%81%A9%E3%82%93/tokyo/A1311/kwdLst"
+   "url": "https://tabelog.com/osaka/A2705/A270503/27118901"
   }
  ],
  "モリタ屋 ルクア イーレ店": [
   {
-   "label": "網誌",
-   "url": "https://moritaya-kyoto.co.jp/"
+   "label": "官方",
+   "url": "https://moritaya-kyoto.co.jp/restaurant/lucua"
   },
   {
    "label": "Tabelog",
@@ -44,11 +40,15 @@
  "たこ焼道楽わなか 千日前本店": [
   {
    "label": "網誌",
-   "url": "https://takoyaki-wanaka.com/"
+   "url": "https://takoyaki-wanaka.com"
   },
   {
    "label": "Tabelog",
    "url": "https://s.tabelog.com/osaka/A2701/A270202/27002320"
+  },
+  {
+   "label": "網誌",
+   "url": "https://sakatake.exblog.jp/33524158"
   }
  ],
  "踊りだこ": [
@@ -60,11 +60,11 @@
  "元祖プリン屋 まったりプリン 道頓堀店": [
   {
    "label": "網誌",
-   "url": "https://gansopurinya.com/"
+   "url": "https://gansopurinya.com"
   },
   {
    "label": "Tabelog",
-   "url": "https://s.tabelog.com/osaka/A2701/A270202/27070618/dtlrvwlst?PG=1&use_type=1"
+   "url": "https://s.tabelog.com/osaka/A2701/A270202/27070618"
   }
  ],
  "りくろーおじさん 難波本店": [
@@ -76,24 +76,20 @@
  "Whitebird coffee stand": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/osaka/A2701/A270101/27081703/"
+   "url": "https://tabelog.com/osaka/A2701/A270101/27081703"
   }
  ],
  "やきとりの名門 秋吉 梅田店": [
   {
    "label": "網誌",
-   "url": "https://www.akiyoshi.co.jp/"
+   "url": "https://www.akiyoshi.co.jp"
   },
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/osaka/A2701/A270101/27002412/dtlrvwlst/B118965830"
+   "url": "https://tabelog.com/osaka/A2701/A270101/27002412"
   }
  ],
  "伊藤久右衛門 宇治本店茶房": [
-  {
-   "label": "網誌",
-   "url": "https://www.itohkyuemon.co.jp/corporate/shop/uji/sabo"
-  },
   {
    "label": "Tabelog",
    "url": "https://s.tabelog.com/kyoto/A2607/A260701/26029818"
@@ -117,6 +113,10 @@
   {
    "label": "Tabelog",
    "url": "https://tabelog.com/kyoto/A2607/A260701/26000722"
+  },
+  {
+   "label": "網誌",
+   "url": "https://www.jeremyfoodie.tw/nakamura-tokichi-honten"
   }
  ],
  "茶寮都路里 祇園本店": [
@@ -128,37 +128,37 @@
  "老祥記": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/hyogo/A2801/A280102/28000947/"
+   "url": "https://tabelog.com/hyogo/A2801/A280102/28000947"
   }
  ],
  "神戶牛燒肉 八坐和 本店": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/hyogo/A2801/A280102/28033977/"
+   "url": "https://tabelog.com/hyogo/A2801/A280102/28033977"
   }
  ],
  "鮨しゅんぺい": [
   {
    "label": "網誌",
-   "url": "https://osaka.letsgojp.com/archives/603983/"
+   "url": "https://osaka.letsgojp.com/archives/603983"
   }
  ],
  "神戸元町ドリア ハーバーランドumie店": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/hyogo/A2801/A280102/28044562/"
+   "url": "https://tabelog.com/hyogo/A2801/A280102/28044562"
   }
  ],
  "Eggs'n Things 神戸ハーバーランド": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/hyogo/A2801/A280102/28040324/"
+   "url": "https://tabelog.com/hyogo/A2801/A280102/28040324"
   }
  ],
  "神戸ステーキレストラン モーリヤ 本店": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/hyogo/A2801/A280101/28000615/"
+   "url": "https://tabelog.com/hyogo/A2801/A280101/28000615"
   }
  ],
  "J.S. BURGERS CAFE 神戸umie店": [
@@ -171,10 +171,6 @@
   {
    "label": "官方",
    "url": "https://www.kua-aina.com/shop/110.html"
-  },
-  {
-   "label": "Tabelog",
-   "url": "https://tabelog.com/tokyo/A1302/A130201/13017114"
   }
  ],
  "PABLO": [
@@ -184,7 +180,7 @@
   },
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/aichi/A2303/A230302/23088974"
+   "url": "https://tabelog.com/osaka/A2701/A270201/27066967"
   }
  ],
  "RINKU FOOD PARK": [
@@ -196,17 +192,21 @@
  "Shake Shack": [
   {
    "label": "官方",
-   "url": "https://shakeshack.jp/ja/locations/osaka-umeda"
+   "url": "https://shakeshack.jp/ja/locations"
   },
   {
-   "label": "Tabelog",
-   "url": "https://tabelog.com/kanagawa/A1401/A140103/14069063"
+   "label": "網誌",
+   "url": "https://osaka.style/news/51820/1-3094"
   }
  ],
  "THE CITY BAKERY 梅田": [
   {
    "label": "網誌",
    "url": "https://bimi.jorudan.co.jp/topics/138949.html"
+  },
+  {
+   "label": "網誌",
+   "url": "https://tokyoer.pixnet.net/blog/posts/7116331898"
   }
  ],
  "お好み焼 ゆかり 千日前店": [
@@ -240,7 +240,7 @@
  "串かつだるま なんば本店": [
   {
    "label": "Tabelog",
-   "url": "https://s.tabelog.com/osaka/A2701/A270202/27012813/dtlmenu?menu_type=2"
+   "url": "https://s.tabelog.com/osaka/A2701/A270202/27012813"
   }
  ],
  "丸亀製麺 梅田店": [
@@ -259,6 +259,10 @@
   {
    "label": "Tabelog",
    "url": "https://tabelog.com/kyoto/A2601/A260201/26001920"
+  },
+  {
+   "label": "網誌",
+   "url": "https://feitravel.tw/p-5069681340"
   }
  ],
  "天丼まきの 京都寺町店": [
@@ -276,19 +280,19 @@
  "民生": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/osaka/A2701/A270101/27006463/"
+   "url": "https://tabelog.com/hyogo/A2801/A280102/28000445"
   }
  ],
  "清水京あみ": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/kyoto/A2601/A260301/26007462/dtlrvwlst/B536723942"
+   "url": "https://tabelog.com/kyoto/A2601/A260301/26007462"
   }
  ],
  "餃子の王将 河原町店": [
   {
    "label": "Tabelog",
-   "url": "https://tabelog.com/kyoto/A2601/A260201/26007228/dtlphotolst/smp2"
+   "url": "https://tabelog.com/kyoto/A2601/A260201/26007228"
   }
  ],
  "飯店早餐": [
@@ -296,5 +300,7 @@
    "label": "官方",
    "url": "https://www.hankyu-hotel.com/hotel/respire/osaka/restaurants/cuoca/breakfast2"
   }
- ]
+ ],
+ "大阪とんかつ 道頓堀本店": [],
+ "モーリヤ 本店": []
 }
