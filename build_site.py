@@ -171,7 +171,9 @@ def row_of(r: list[str]) -> dict:
     time = cells[0]
     optional = "（可選）" in time or "(可選)" in time
     time = time.replace("（可選）", "").replace("(可選)", "").strip()
-    return {"time": time, "transport": cells[1], "activity": cells[2], "note": cells[3],
+    activity = cells[2].replace("📍", "").strip()
+    note = cells[3].replace("📍", "").strip()
+    return {"time": time, "transport": cells[1], "activity": activity, "note": note,
             "optional": optional, "map": mm.group(1) if mm else ""}
 
 
