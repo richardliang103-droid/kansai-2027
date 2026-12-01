@@ -29,11 +29,10 @@ NOTE = DEFAULT_NOTE
 FOOD_NOTE = DEFAULT_FOOD_NOTE
 SITE_META = ROOT / "site_meta.json"
 
-FOOD_REGIONS = ["大阪", "京都", "宇治", "神戶"]
+FOOD_REGIONS = ["大阪", "京都", "神戶"]
 FOOD_REGION_COLORS = {
     "大阪": "#E85D04",
     "京都": "#0072BC",
-    "宇治": "#0E7C6B",
     "神戶": "#6F2C91",
 }
 FOOD_NOTE_MAX_LEN = 80
@@ -651,11 +650,11 @@ HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#010102">
 <title>__TITLE__</title>
-<meta name="description" content="2027 關西 5 天 4 夜家庭行程：大阪梅田基地，京都、神戶、宇治。">
+<meta name="description" content="2027 關西 5 天 4 夜家庭行程：大阪梅田基地，京都、神戶。">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2027 關西 5 天 4 夜｜家庭行程">
-<meta property="og:description" content="大阪梅田為基地：一天大阪市區、一天京都＋宇治、一天神戶。二大一小，慢慢走、好好吃。">
+<meta property="og:description" content="大阪梅田為基地：一天大阪市區、一天京都、一天神戶。二大一小，慢慢走、好好吃。">
 <meta property="og:image" content="__SITE_URL__assets/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317130f'/%3E%3Ctext x='32' y='44' font-family='serif' font-size='34' fill='%23f0c98a' text-anchor='middle'%3E%E9%97%9C%3C/text%3E%3C/svg%3E">
@@ -1558,12 +1557,12 @@ html[data-theme="light"]{
       <div class="hero__main">
         <div class="kicker">KANSAI · JAPAN · FAMILY TRIP</div>
         <h1>KANSAI<span class="cn">關西 2027</span></h1>
-        <p class="lede">大阪梅田為基地：一天大阪市區、一天京都＋宇治、一天神戶。<span class="nw">二大一小</span>，<span class="nw">慢慢走、好好吃。</span></p>
+        <p class="lede">大阪梅田為基地：一天大阪市區、一天京都、一天神戶。<span class="nw">二大一小</span>，<span class="nw">慢慢走、好好吃。</span></p>
         <div class="hero-cta"><a class="btn btn-primary" href="#day-1">查看 5 天行程</a><a class="btn btn-secondary" href="#checklist">行前清單</a></div>
         <div class="dest">
           <span><b>5</b> DAYS</span>
           <span><b>4</b> NIGHTS</span>
-          <span>梅田 <b>⇄</b> 京都・宇治</span>
+          <span>梅田 <b>⇄</b> 京都</span>
           <span>梅田 <b>⇄</b> 神戶</span>
           <span>大阪市區 <b>＋</b> 梅田</span>
         </div>
@@ -1580,7 +1579,7 @@ html[data-theme="light"]{
     <div class="route"><div class="route__in">
       <a href="#day-1" style="--c:#D91E2A"><div class="dot" style="--c:#D91E2A"></div><div class="code">D1 · 02.02</div><div class="nm">抵達 · 臨空城 · 梅田</div></a>
       <a href="#day-2" style="--c:#E85D04"><div class="dot" style="--c:#E85D04"></div><div class="code">D2 · 02.03</div><div class="nm">大阪 · 市區逛街</div></a>
-      <a href="#day-3" style="--c:#0072BC"><div class="dot" style="--c:#0072BC"></div><div class="code">D3 · 02.04</div><div class="nm">京都 · 宇治 · 河原町</div></a>
+      <a href="#day-3" style="--c:#0072BC"><div class="dot" style="--c:#0072BC"></div><div class="code">D3 · 02.04</div><div class="nm">京都 · 河原町</div></a>
       <a href="#day-4" style="--c:#6F2C91"><div class="dot" style="--c:#6F2C91"></div><div class="code">D4 · 02.05</div><div class="nm">神戶 · 光之祭典</div></a>
       <a href="#day-5" style="--c:#00875A"><div class="dot" style="--c:#00875A"></div><div class="code">D5 · 02.06</div><div class="nm">梅田採買 · 返程</div></a>
       <a href="#food" style="--c:#E85D04"><div class="dot" style="--c:#E85D04"></div><div class="code">FOOD</div><div class="nm">美食 · __FOOD_COUNT__</div></a>
