@@ -382,6 +382,18 @@ def parse_hotel(body: str) -> dict:
     return {"name": name.group(1) if name else "住宿", "items": items}
 
 
+def parse_section_notes(body: str, header: str) -> list[dict]:
+    """抓某一段落表格之外的 `- ` 說明（含連結），用於總覽航班與交通頁。"""
+    sec = section(body, header)
+    out = []
+    for ln in sec.splitlines():
+        if ln.strip().startswith("- ") and not ln.strip().startswith("- [ ]") and "⚠" not in ln and "待電子機票確認" not in ln:
+            b = parse_bullet(ln)
+            if b.get("text"):
+                out.append(b)
+    return out
+
+
 def parse_transport(body: str) -> list[dict]:
     sec = section(body, r"## 4\. 交通與票價速查")
     rows = parse_table([ln for ln in sec.splitlines() if ln.strip().startswith("|")])
@@ -613,6 +625,8 @@ def build_data(food_note: pathlib.Path | None = None) -> dict:
         "meta": meta,
         "summary": parse_summary(body),
         "flights": parse_flights(body),
+        "flight_notes": parse_section_notes(body, r"## 1\. 航班與機場交通"),
+        "transport_notes": parse_section_notes(body, r"## 4\. 交通與票價速查"),
         "limits": parse_limits(body),
         "transfer": parse_transfer(body),
         "practices": parse_practices(body),
@@ -1159,7 +1173,7 @@ section{padding:96px 0}
 .day__no b{font-family:var(--mono);font-weight:500;font-size:26px;line-height:1;color:#62666D;letter-spacing:-.02em}
 .day__no small{background:#141516;border:1px solid #23252A;border-radius:999px;color:#8A8F98;font-family:var(--mono);font-size:10px;padding:2px 8px;letter-spacing:.04em}
 .day__title{padding:0;flex:1}
-.day__title .date{color:#62666D;font-family:var(--mono);font-size:11px;margin:0 0 4px}
+.day__title .date{color:#9BA1AA;font-family:var(--mono);font-size:11px;margin:0 0 4px}
 .day__title h2{font-family:var(--display);font-weight:600;font-size:24px;letter-spacing:-.5px;line-height:1.3;color:#F7F8F8}
 .gallery{gap:12px;margin-bottom:28px}
 .gallery figure{border:1px solid #23252A;border-radius:12px;overflow:hidden;background:#0F1011}
@@ -1174,7 +1188,7 @@ section{padding:96px 0}
 
 .timeline:before{width:1px;background:#23252A;opacity:1;top:14px;bottom:14px}
 .tl{padding-bottom:2px}
-.tl__time{font-family:var(--mono);font-size:12px;color:#62666D;font-weight:400;padding:10px 24px 0 0}
+.tl__time{font-family:var(--mono);font-size:12px;color:#9BA1AA;font-weight:400;padding:10px 24px 0 0}
 .tl__body{padding:10px 0 14px 22px;border-bottom:1px solid #1A1C20}
 .tl__body:before{left:-4px;top:16px;width:7px;height:7px;background:#0F1011;border:1px solid #5E6AD2;border-radius:50%;box-shadow:0 0 0 3px rgba(94,106,210,.10)}
 .tl__act{font-size:16px;font-weight:500;color:#F7F8F8;letter-spacing:-.2px}
@@ -1885,6 +1899,16 @@ DATA.transport.forEach(r=>{
   tr.innerHTML=`<td data-label="區間">${esc(r.from)}</td><td data-label="方式">${esc(r.way)}</td><td data-label="所需時間">${esc(r.time)}</td><td class="fare num" data-label="大人">${esc(a)}</td><td class="fare num" data-label="小孩">${esc(c)}</td><td class="note" data-label="備註">${esc(note)}</td>`;
   tb.appendChild(tr);
 });
+if((DATA.transport_notes||[]).length){
+  const ul=el("ul","sec-notes");
+  ul.innerHTML=DATA.transport_notes.map(n=>`<li>${bold(n.text)}${(n.links||[]).map(l=>` <a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</li>`).join("");
+  tb.closest(".table-wrap").insertAdjacentElement("afterend", ul);
+}
+if((DATA.flight_notes||[]).length){
+  const ul=el("ul","sec-notes");
+  ul.innerHTML=DATA.flight_notes.map(n=>`<li>${bold(n.text)}${(n.links||[]).map(l=>` <a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</li>`).join("");
+  $("#flight-out").insertAdjacentElement("afterend", ul);
+}
 
 /* tickets */
 const tix=$("#tickets-body");
