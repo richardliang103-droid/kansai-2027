@@ -121,6 +121,39 @@ def split_outside(text: str, sep: str) -> list[str]:
     return out
 
 
+NODE_RE = re.compile(r"^- \*\*(.+?)\*\*\s*(.*)$")
+
+
+def parse_nodes(block: str) -> list[dict]:
+    """節點格式：`- **時間** 行程`，下面接 `> [!note]- 移動方式` 與細節行。
+    回傳與 parse_table 相同的 row 結構，另加 details（收合內容）。"""
+    rows: list[dict] = []
+    cur = None
+    for ln in block.splitlines():
+        m = NODE_RE.match(ln.strip())
+        if m and not ln.strip().startswith("- **Day"):
+            time = m.group(1).strip()
+            act = m.group(2).strip()
+            mm = re.search(r"\[📍\]\((https://www\.google\.com/maps/[^)]+)\)", act)
+            act = re.sub(r"\s*\[📍\]\([^)]+\)", "", act).strip()
+            optional = "（可選）" in time or "(可選)" in time
+            time = time.replace("（可選）", "").replace("(可選)", "").strip()
+            cur = {"time": time, "transport": "", "activity": act, "note": "",
+                   "optional": optional, "map": mm.group(1) if mm else "", "details": []}
+            rows.append(cur)
+            continue
+        if cur is None:
+            continue
+        s = ln.strip()
+        if s.startswith("> [!note]-"):
+            cur["transport"] = s[len("> [!note]-"):].strip()
+        elif s.startswith("> "):
+            txt = s[2:].strip()
+            if txt:
+                cur["details"].append(txt)
+    return rows
+
+
 def parse_meals(block: str, day_no: int) -> list[dict]:
     meals = []
     for line in block.splitlines():
@@ -252,9 +285,16 @@ def parse_days(body: str) -> list[dict]:
     for i, m in enumerate(matches):
         end = matches[i + 1].start() if i + 1 < len(matches) else body.find("\n## ", m.end())
         block = body[m.end() : end if end != -1 else len(body)]
-        # split off meal lines so they do not pollute notes
-        meal_lines = [ln for ln in block.splitlines() if ln.startswith("- **Day")]
-        rest_block = "\n".join(ln for ln in block.splitlines() if not ln.startswith("- **Day"))
+        # 用餐行可能在表格下方（`- **Day …`）或節點 callout 內（`> **Day …`）
+        meal_lines, keep = [], []
+        for ln in block.splitlines():
+            s = re.sub(r"^>\s?", "", ln).strip()
+            s2 = re.sub(r"^[-*]\s+", "", s)
+            if re.match(r"^\*\*Day \d+", s2) and "｜" in s2:
+                meal_lines.append("- " + s2)
+                continue
+            keep.append(ln)
+        rest_block = "\n".join(keep)
 
         plans: list[dict] = []
         decision = []
@@ -282,9 +322,12 @@ def parse_days(body: str) -> list[dict]:
                         plans[j]["notes"].append(parse_bullet(ln))
         else:
             tbl_lines = [ln for ln in rest_block.splitlines() if ln.strip().startswith("|")]
-            rows = parse_table(tbl_lines)
-            notes = [parse_bullet(ln) for ln in rest_block.splitlines() if ln.strip().startswith("- ")]
-            plans.append({"key": None, "name": "", "rows": [row_of(r) for r in rows], "notes": notes})
+            if tbl_lines:
+                rows = parse_table(tbl_lines)
+                notes = [parse_bullet(ln) for ln in rest_block.splitlines() if ln.strip().startswith("- ")]
+                plans.append({"key": None, "name": "", "rows": [row_of(r) for r in rows], "notes": notes})
+            else:
+                plans.append({"key": None, "name": "", "rows": parse_nodes(rest_block), "notes": []})
 
         days.append({
             "no": int(m.group(1)),
@@ -735,6 +778,17 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 .tl__tr{font-size:12.5px;color:var(--ink-2);margin-top:3px}
 .tl__tr .mode{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;border:1px solid var(--rule);padding:0 6px;margin-right:8px;color:var(--muted)}
 .tl__note{font-size:12px;color:var(--muted);margin-top:5px}
+.tl__act a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--muted)}
+.tl__act a::after{content:"↗";font-size:.72em;margin-left:2px;color:var(--muted);text-decoration:none;display:inline-block}
+.tl__act a:hover{text-decoration-color:var(--ink);background:var(--rule)}
+.tl__more{margin-top:7px}
+.tl__more summary{cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-2);list-style:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;background:var(--paper)}
+.tl__more summary::-webkit-details-marker{display:none}
+.tl__more summary::before{content:"＋";font-size:10px}
+.tl__more[open] summary::before{content:"－"}
+.tl__more ul{margin:8px 0 0;padding-left:16px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
+.tl__more li{margin-bottom:5px}
+.tl__more li a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 /* 時間軸內的用餐選項（可展開） */
 .mealacc{margin-top:9px;border:1px solid var(--rule);background:var(--panel);border-radius:2px}
 .mealacc>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;font-size:12.5px;color:var(--ink)}
@@ -1735,8 +1789,9 @@ DATA.days.forEach(d=>{
           <div class="tl__time">${esc(r.time)}</div>
           <div class="tl__body">
             <div class="tl__act">${bold(r.activity)}${r.map?`<a class="pin" href="${safeUrl(r.map)}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${esc(r.activity)}" title="Google 地圖">📍</a>`:""}${r.optional?'<span class="tag-opt">可選</span>':""}</div>
-            ${r.transport && r.transport!=="—" ? `<div class="tl__tr"><span class="mode">移動</span>${bold(r.transport)}</div>`:""}
+            ${r.transport && r.transport!=="—" && r.transport!=="細節" ? `<div class="tl__tr"><span class="mode">移動</span>${bold(r.transport)}</div>`:""}
             ${r.note?`<div class="tl__note">${bold(r.note)}</div>`:""}
+            ${(r.details&&r.details.length)?`<details class="tl__more"><summary>細節（${r.details.length}）</summary><ul>${r.details.map(d=>`<li>${bold(String(d).replace(/^-\s+/,""))}</li>`).join("")}</ul></details>`:""}
             ${(mealForRow.get(r)||r.__meal)?mealAcc(mealForRow.get(r)||r.__meal):""}
           </div>
         </li>`).join("")}</ul>
