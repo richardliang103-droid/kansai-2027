@@ -1425,9 +1425,9 @@ html[data-theme="light"]{
   .hero h1{font-size:clamp(38px,11vw,52px)}
   .hero h1 .cn{font-size:clamp(26px,7.4vw,34px)}
   .hero__bar .right{display:none}
-  .timeline:before{left:72px}
-  .tl{grid-template-columns:72px 1fr;gap:0}
-  .tl__time{font-size:11.5px;padding-right:12px;letter-spacing:-.01em}
+  .timeline:before{left:96px}
+  .tl{grid-template-columns:96px 1fr;gap:0}
+  .tl__time{font-size:11px;padding-right:8px;letter-spacing:-.02em;white-space:nowrap}
   .tl__body{padding-left:12px}
   .day .wrap{padding:18px 12px;border-radius:14px}
   .tl__act{font-size:14.5px}
