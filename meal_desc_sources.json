@@ -142,5 +142,13 @@
  "鮨しゅんぺい": {
   "source": "https://fandco.co.jp/store/sushi-shunpei/",
   "status": "ok"
+ },
+ "Craft Burger co. 北堀江店": {
+  "source": "https://tabelog.com/tw/osaka/A2701/A270201/27088635/",
+  "status": "ok"
+ },
+ "ニク サングルマン": {
+  "source": "https://tabelog.com/tw/osaka/A2701/A270103/27122769/",
+  "status": "ok"
  }
 }
