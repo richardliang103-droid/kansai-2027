@@ -279,6 +279,25 @@ def _attach_meal_sources(days: list[dict]) -> list[dict]:
     return days
 
 
+def _attach_meal_desc(days: list[dict]) -> list[dict]:
+    """餐點補一句「主打什麼、適合誰」的說明；資料在 meal_desc.json，依店名對應。"""
+    path = ROOT / "meal_desc.json"
+    try:
+        desc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return days
+    for d in days:
+        for m in d.get("meals", []):
+            for it in m.get("items", []):
+                it["desc"] = desc.get(it["name"], "")
+        for pl in d.get("plans", []):
+            for r in pl.get("rows", []):
+                for m in r.get("meals", []) or []:
+                    for it in m.get("items", []):
+                        it["desc"] = desc.get(it["name"], "")
+    return days
+
+
 def parse_days(body: str) -> list[dict]:
     matches = list(DAY_RE.finditer(body))
     days = []
@@ -609,6 +628,7 @@ def build_data(food_note: pathlib.Path | None = None) -> dict:
     snapshot_html = REFS_ROOT / "site" / "index.html"
     if NOTE == DEFAULT_NOTE and snapshot_html.is_file():
         data = _load_snapshot_data(snapshot_html, meta)
+        data["days"] = _attach_meal_desc(data.get("days") or [])
         data["food"] = parse_food(food_note)
         return data
 
@@ -630,7 +650,7 @@ def build_data(food_note: pathlib.Path | None = None) -> dict:
         "transfer": parse_transfer(body),
         "practices": parse_practices(body),
         "hotel": hotel,
-        "days": _attach_meal_sources(parse_days(body)),
+        "days": _attach_meal_desc(_attach_meal_sources(parse_days(body))),
         "transport": parse_transport(body),
         "tickets": parse_tickets(body),
         "checklist": parse_checklist(body),
@@ -829,6 +849,8 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 .tl__more ul{margin:8px 0 0;padding-left:16px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
 .tl__more li{margin-bottom:5px}
 .tl__more li a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.tl__one{margin-top:6px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
+.tl__one a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 /* 時間軸內的用餐選項（可展開） */
 .mealacc{margin-top:9px;border:1px solid var(--rule);background:var(--panel);border-radius:2px}
 .mealacc>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;font-size:12.5px;color:var(--ink)}
@@ -843,6 +865,7 @@ section{padding:74px 0;scroll-margin-top:64px;background:var(--bg)}
 .mealacc__list li{border-top:1px solid var(--rule);padding-top:9px}
 .mealacc__list .nm{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mealacc__list .dt{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.65}
+.mealacc__list .dsc{font-size:12.5px;color:var(--ink);margin-top:3px;line-height:1.65}
 .mealacc__list .lk{display:flex;flex-wrap:wrap;gap:9px;margin-top:5px;font-size:11px}
 .mealacc__list .lk a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(0,0,0,.18);padding:3px 2px}
 .mealacc .note{font-size:12px;color:var(--muted);padding:0 11px 10px;line-height:1.6}
@@ -858,6 +881,13 @@ details.notes{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
 details.notes summary{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
 details.notes ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
 details.notes li{margin-bottom:6px}
+.acc-notes{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
+.acc-notes>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.acc-notes>summary::-webkit-details-marker{display:none}
+.acc-notes>summary::before{content:"＋";font-size:10px;color:var(--accent)}
+.acc-notes[open]>summary::before{content:"－"}
+.acc-notes .sec-notes{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+.acc-notes .sec-notes li{margin-bottom:6px}
 
 /* meals: ticket stubs */
 .meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:24px}
@@ -1750,10 +1780,10 @@ const dayWrap = $("#days");
   if(!window.__mealPrint){
     window.__mealPrint = 1;
     addEventListener("beforeprint", ()=>{
-      document.querySelectorAll("details.mealacc, details.tl__more").forEach(x=>{ if(!x.open){ x.dataset.printopen = "1"; x.open = true; } });
+      document.querySelectorAll("details.mealacc, details.tl__more, details.acc-notes, details.notes").forEach(x=>{ if(!x.open){ x.dataset.printopen = "1"; x.open = true; } });
     });
     addEventListener("afterprint", ()=>{
-      document.querySelectorAll("details.mealacc[data-printopen], details.tl__more[data-printopen]").forEach(x=>{ x.open = false; delete x.dataset.printopen; });
+      document.querySelectorAll("[data-printopen]").forEach(x=>{ x.open = false; delete x.dataset.printopen; });
     });
   }
 DATA.days.forEach(d=>{
@@ -1785,6 +1815,7 @@ DATA.days.forEach(d=>{
         ${items.length > 1 ? `<span class="mealacc__pick">首選 ${esc(first)}</span><span class="mealacc__n">${items.length} 個選項</span>` : `<span class="mealacc__n">1 家</span>`}</summary>
       <ol class="mealacc__list">${items.map((it,i)=>`<li>
         <div class="nm">${esc(it.name)}${(i===0 && items.length>1)?'<span class="pick">首選</span>':""}</div>
+        ${it.desc?`<div class="dsc">${esc(it.desc)}</div>`:""}
         <div class="dt">${it.type ? (/飯店|早餐|便利|美食街|自助餐/.test(it.type) ? `<span class="mtag mtag--plain">${esc(it.type)}</span>` : `<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`) : ""}${it.type ? "　" : ""}${esc(it.detail)}</div>
         <div class="lk">${(it.links||[]).map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text === "官方" ? "官網" : l.text)}</a>`).join("")}</div>
       </li>`).join("")}</ol>
@@ -1834,7 +1865,7 @@ DATA.days.forEach(d=>{
             <div class="tl__act">${bold(r.activity)}${r.map?`<a class="pin" href="${safeUrl(r.map)}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${esc(plain(r.activity))}" title="Google 地圖">📍</a>`:""}${r.optional?'<span class="tag-opt">可選</span>':""}</div>
             ${r.transport && r.transport!=="—" && r.transport!=="細節" ? `<div class="tl__tr"><span class="mode">移動</span>${bold(r.transport)}</div>`:""}
             ${r.note?`<div class="tl__note">${bold(r.note)}</div>`:""}
-            ${(r.details&&r.details.length)?`<details class="tl__more"><summary>細節（${r.details.length}）</summary><ul>${r.details.map(d=>`<li>${bold(String(d).replace(/^-\s+/,""))}</li>`).join("")}</ul></details>`:""}
+            ${(()=>{ const ds=r.details||[]; if(!ds.length) return ""; if(ds.length===1) return `<div class="tl__one">${bold(String(ds[0]).replace(/^-\s+/,""))}</div>`; return `<details class="tl__more"><summary>${ds.length}</summary><ul>${ds.map(d=>`<li>${bold(String(d).replace(/^-\s+/,""))}</li>`).join("")}</ul></details>`; })()}
             ${(r.meals&&r.meals.length)?r.meals.map(m=>mealAcc(m)).join(""):((mealForRow.get(r)||r.__meal)?mealAcc(mealForRow.get(r)||r.__meal):"")}
           </div>
         </li>`).join("")}</ul>
@@ -1904,9 +1935,9 @@ if((DATA.transport_notes||[]).length){
   tb.closest(".table-wrap").insertAdjacentElement("afterend", ul);
 }
 if((DATA.flight_notes||[]).length){
-  const ul=el("ul","sec-notes");
-  ul.innerHTML=DATA.flight_notes.map(n=>`<li>${bold(n.text)}${(n.links||[]).map(l=>` <a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</li>`).join("");
-  $("#flight-out").insertAdjacentElement("afterend", ul);
+  const box=el("details","acc-notes");
+  box.innerHTML=`<summary>航班・機場交通（${DATA.flight_notes.length}）</summary><ul class="sec-notes">${DATA.flight_notes.map(n=>`<li>${bold(n.text)}${(n.links||[]).map(l=>` <a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text)}</a>`).join("")}</li>`).join("")}</ul>`;
+  $("#flight-out").insertAdjacentElement("afterend", box);
 }
 
 /* tickets */

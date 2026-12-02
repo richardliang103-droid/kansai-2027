@@ -44,6 +44,10 @@
 - 交通票價表、門票卡、行前清單（勾選存在瀏覽器 localStorage）、待確認、日語對照
 - 手機版與列印版樣式
 
+## 餐點說明（meal_desc.json）
+
+行程用餐卡的每家店都有一句「主打什麼、適合誰」的說明，存在 `meal_desc.json`（店名 → 說明），建置時注入；新增店家時補一行即可。價位、營業時間仍在 Obsidian 的用餐行裡，兩邊不重複。
+
 ## 圖片
 
 `fetch_images.py` 會從 Wikimedia Commons 抓圖並寫入 `assets/img/credits.json`（作者、授權、原始頁）。
