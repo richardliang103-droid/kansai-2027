@@ -14,6 +14,11 @@
 3. **常駐監看**（邊改邊看）：`python3 build_site.py --watch`
    筆記一存檔，2 秒內自動重建；重新整理瀏覽器即可看到。
 
+建置前會驗證天數、日期、行程列、餐點與美食卡；資料為空會直接失敗，不再產生空網站。
+回歸測試：`python3 -m unittest discover -s tests -v`。
+
+> `refs/site/index.html` 只會在 `KANSAI_USE_SNAPSHOT=1` 時當作來源；預設一律讀 Obsidian Markdown，避免舊 snapshot 蓋掉新內容。
+
 本機預覽：雙擊 `啟動預覽.command`，會開 `http://localhost:8787`。
 
 ## 撰寫規則（parser 依賴的格式）

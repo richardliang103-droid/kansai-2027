@@ -10,11 +10,13 @@ Output: index.html + data.json next to this script.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import sys
 import time
 from collections import Counter
+from datetime import date as _date
 from html import escape
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -64,15 +66,24 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
 
 
 def parse_table(lines: list[str]) -> list[list[str]]:
-    rows = []
+    """Parse one or more Markdown tables.
+
+    A row immediately followed by a separator row is a header and must be
+    dropped — not just the first header in the file. This keeps a second table
+    inside the same Day/Plan from turning its header into an itinerary row.
+    """
+    rows: list[list[str]] = []
+    header_idx: set[int] = set()
     for line in lines:
         if not line.strip().startswith("|"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+            if rows:
+                header_idx.add(len(rows) - 1)
             continue
         rows.append(cells)
-    return rows[1:] if rows else []
+    return [r for i, r in enumerate(rows) if i not in header_idx]
 
 
 def section(body: str, start_pat: str, stop_pat: str = r"\n## ") -> str:
@@ -100,7 +111,7 @@ def parse_bullet(text: str) -> dict:
 
 
 # ---------------------------------------------------------------- day parsing
-DAY_RE = re.compile(r"^### Day (\d)｜(\d{4}-\d{2}-\d{2})（(.)）\s*(.+)$", re.M)
+DAY_RE = re.compile(r"^### Day (\d+)｜(\d{4}-\d{2}-\d{2})（(.)）\s*(.+)$", re.M)
 
 
 def split_outside(text: str, sep: str) -> list[str]:
@@ -159,10 +170,10 @@ def parse_meals(block: str, day_no: int) -> list[dict]:
     for line in block.splitlines():
         if not line.startswith("- **Day"):
             continue
-        m = re.match(r"- \*\*Day \d+ (\S+?)｜(.+?)\*\*[:：](.*)$", line)
-        if not m:
+        m = re.match(r"- \*\*Day (\d+) (\S+?)｜(.+?)\*\*[:：](.*)$", line)
+        if not m or int(m.group(1)) != day_no:
             continue
-        slot, area, rest = m.group(1), m.group(2), m.group(3)
+        slot, area, rest = m.group(2), m.group(3), m.group(4)
         items, extra = [], []
         for part in split_outside(rest, "；"):
             part = part.strip()
@@ -209,7 +220,13 @@ def clean_cell(text: str) -> str:
 def row_of(r: list[str]) -> dict:
     raw_act = r[2] if len(r) > 2 else ""
     mm = re.search(r"\[📍\]\((https://www\.google\.com/maps/[^)]+)\)", raw_act)
-    cells = [clean_cell(c) for c in r] + [""] * (4 - len(r))
+    cells = [clean_cell(c) for c in r]
+    # A literal `|` inside a cell splits it into extra columns. Keep those
+    # bytes in the note instead of silently dropping the tail of the row.
+    if len(cells) > 4:
+        cells = cells[:3] + ["／".join(c for c in cells[3:] if c)]
+    while len(cells) < 4:
+        cells.append("")
     time = cells[0]
     optional = "（可選）" in time or "(可選)" in time
     time = time.replace("（可選）", "").replace("(可選)", "").strip()
@@ -217,6 +234,28 @@ def row_of(r: list[str]) -> dict:
     note = cells[3].replace("📍", "").strip()
     return {"time": time, "transport": cells[1], "activity": activity, "note": note,
             "optional": optional, "map": mm.group(1) if mm else ""}
+
+
+def merge_node_table_rows(table_rows: list[dict], node_rows: list[dict]) -> list[dict]:
+    """Keep node rows (with meals/details) and add table-only rows.
+
+    Node format used to win outright, which silently dropped any table in the
+    same day. Exact duplicates are merged; distinct rows are all retained and
+    the frontend still sorts by time.
+    """
+    merged: list[dict] = []
+    seen: dict[tuple[str, str], dict] = {}
+    for row in table_rows + node_rows:
+        key = (row.get("time", ""), row.get("activity", ""))
+        if key in seen:
+            old = seen[key]
+            for field in ("transport", "note", "map"):
+                if not old.get(field) and row.get(field):
+                    old[field] = row[field]
+            continue
+        seen[key] = row
+        merged.append(row)
+    return merged
 
 
 def _attach_meal_sources(days: list[dict]) -> list[dict]:
@@ -310,7 +349,7 @@ def parse_days(body: str) -> list[dict]:
         node_i, intro = -1, []
         for ln in block.splitlines():
             raw = ln.strip()
-            if NODE_RE.match(raw):
+            if NODE_RE.match(raw) and not re.match(r"^- \*\*Day \d+", raw):
                 node_i += 1
             s = re.sub(r"^>\s?", "", raw).strip()
             s2 = re.sub(r"^[-*]\s+", "", s)
@@ -351,6 +390,7 @@ def parse_days(body: str) -> list[dict]:
             # 節點格式優先：日區塊裡就算多了一張小表格，也不能讓整天節點消失
             node_rows = parse_nodes(rest_block)
             tbl_lines = [ln for ln in rest_block.splitlines() if ln.strip().startswith("|")]
+            table_rows = [row_of(r) for r in parse_table(tbl_lines)]
             if node_rows:
                 groups: dict[int, list[str]] = {}
                 for owner, line in zip(meal_owner, meal_lines):
@@ -359,11 +399,10 @@ def parse_days(body: str) -> list[dict]:
                     parsed = parse_meals("\n".join(lines), int(m.group(1)))
                     if 0 <= owner < len(node_rows) and parsed:
                         node_rows[owner]["meals"] = parsed
-                plans.append({"key": None, "name": "", "rows": node_rows, "notes": []})
-            elif tbl_lines:
-                rows = parse_table(tbl_lines)
+                plans.append({"key": None, "name": "", "rows": merge_node_table_rows(table_rows, node_rows), "notes": []})
+            elif table_rows:
                 notes = [parse_bullet(ln) for ln in rest_block.splitlines() if ln.strip().startswith("- ")]
-                plans.append({"key": None, "name": "", "rows": [row_of(r) for r in rows], "notes": notes})
+                plans.append({"key": None, "name": "", "rows": table_rows, "notes": notes})
             else:
                 plans.append({"key": None, "name": "", "rows": [], "notes": []})
 
@@ -626,7 +665,9 @@ def _load_snapshot_data(snapshot_html: pathlib.Path, meta: dict) -> dict:
 def build_data(food_note: pathlib.Path | None = None) -> dict:
     meta = json.loads(SITE_META.read_text(encoding="utf-8"))
     snapshot_html = REFS_ROOT / "site" / "index.html"
-    if NOTE == DEFAULT_NOTE and snapshot_html.is_file():
+    # A stale snapshot used to win silently whenever it existed. It is now
+    # opt-in only, so the Markdown note stays the single source of truth.
+    if NOTE == DEFAULT_NOTE and snapshot_html.is_file() and os.environ.get("KANSAI_USE_SNAPSHOT") == "1":
         data = _load_snapshot_data(snapshot_html, meta)
         data["days"] = _attach_meal_desc(data.get("days") or [])
         data["food"] = parse_food(food_note)
@@ -2218,8 +2259,61 @@ def render(data: dict) -> str:
     return html.replace("__DATA__", payload)
 
 
+def validate_data(data: dict) -> None:
+    """Fail the build on empty or structurally broken output.
+
+    The parser is deliberately tolerant, so a missing note or a renamed table
+    used to still produce a plausible-looking but empty site. These are hard
+    stops; warnings stay in the printed summary.
+    """
+    errors: list[str] = []
+    days = data.get("days") or []
+    if not days:
+        errors.append("no days parsed")
+    seen_nos: set[int] = set()
+    total_rows = 0
+    total_meals = 0
+    for d in days:
+        no = d.get("no")
+        if no in seen_nos:
+            errors.append(f"duplicate Day {no}")
+        seen_nos.add(no)
+        try:
+            _date.fromisoformat(d.get("date", ""))
+        except ValueError:
+            errors.append(f"Day {no}: invalid date {d.get('date')!r}")
+        rows = [r for p in d.get("plans") or [] for r in p.get("rows") or []]
+        total_rows += len(rows)
+        if not rows:
+            errors.append(f"Day {no}: no timeline rows")
+        for r in rows:
+            if not str(r.get("time", "")).strip():
+                errors.append(f"Day {no}: row without time ({r.get('activity', '')[:20]})")
+        for m in d.get("meals") or []:
+            total_meals += len(m.get("items") or [])
+            for it in m.get("items") or []:
+                if not str(it.get("name", "")).strip():
+                    errors.append(f"Day {no}: meal item without name")
+        for p in d.get("plans") or []:
+            for r in p.get("rows") or []:
+                for m in r.get("meals") or []:
+                    total_meals += len(m.get("items") or [])
+    if total_rows == 0:
+        errors.append("no timeline rows at all")
+    if total_meals == 0:
+        errors.append("no meal items parsed")
+    if not data.get("food"):
+        errors.append("no food items parsed (check the food note path)")
+    if not data.get("checklist"):
+        errors.append("no checklist items parsed")
+    if errors:
+        raise ValueError("build validation failed:\n- " + "\n- ".join(errors))
+    print(f"validated · {len(days)} days · {total_rows} rows · {total_meals} meal items")
+
+
 def build() -> None:
     data = build_data()
+    validate_data(data)
     (ROOT / "_shots").mkdir(exist_ok=True)
     (ROOT / "_shots/data.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     (ROOT / "index.html").write_text(render(data), encoding="utf-8")
