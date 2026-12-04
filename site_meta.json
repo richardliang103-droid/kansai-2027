@@ -13,31 +13,36 @@
      "n": "臨空城 Outlet",
      "q": "りんくうプレミアム・アウトレット",
      "lat": 34.40811,
-     "lon": 135.29506
+     "lon": 135.29506,
+     "place_url": "https://www.google.com/maps/place/%E3%82%8A%E3%82%93%E3%81%8F%E3%81%86%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0%E3%83%BB%E3%82%A2%E3%82%A6%E3%83%88%E3%83%AC%E3%83%83%E3%83%88/@34.4064643,135.2954403,17z/data=!3m1!4b1!4m6!3m5!1s0x6000b7fecaf2d427:0xc43f6413a1b0f082!8m2!3d34.4064643!4d135.2954403!16s%2Fg%2F120lwv5b?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "飯店 RESPIRE",
      "q": "ホテル阪急レスパイア大阪",
      "lat": 34.70439,
-     "lon": 135.49625
+     "lon": 135.49625,
+     "place_url": "https://www.google.com/maps/place/%E5%A4%A7%E9%98%AA%E9%98%AA%E6%80%A5%E9%BE%8D%E4%BB%95%E6%9F%8F%E9%A3%AF%E5%BA%97/@34.7047014,135.4961473,17z/data=!3m1!4b1!4m9!3m8!1s0x6000e7612e199f2b:0x3f1fd005ba7a2fce!5m2!4m1!1i2!8m2!3d34.7047014!4d135.4961473!16s%2Fg%2F11fl096_wk?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "晚餐 さしす",
      "q": "立ちすし酒場さしす 新梅田食道街店",
      "lat": 34.7033966,
-     "lon": 135.4982299
+     "lon": 135.4982299,
+     "place_url": "https://www.google.com/maps/place/%E3%81%99%E3%81%97%E9%85%92%E5%A0%B4%E3%81%95%E3%81%97%E3%81%99%E6%96%B0%E6%A2%85%E7%94%B0%E9%A3%9F%E9%81%93%E8%A1%97%E5%BA%97/@34.7011512,135.4987298,17z/data=!4m10!1m2!2m1!1z56uL44Gh44GZ44GX6YWS5aC044GV44GX44GZIOaWsOaiheeUsOmjn-mBk-ihl-W6lyDlpKfpmKo!3m6!1s0x6000e7007a7de229:0x79e6188d71ab8af8!8m2!3d34.7033966!4d135.4982299!15sCjjnq4vjgaHjgZnjgZfphZLloLTjgZXjgZfjgZkg5paw5qKF55Sw6aOf6YGT6KGX5bqXIOWkp-mYqlpDIkHnq4vjgaEg44GZ44GXIOmFkuWgtCDjgZUg44GXIOOBmSDmlrAg5qKF55SwIOmjn-mBkyDooZcg5bqXIOWkp-mYqpIBEHN1c2hpX3Jlc3RhdXJhbnTgAQA!16s%2Fg%2F11yqv3hhb8?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "梅田",
      "q": "梅田 大阪",
      "lat": 34.70342,
-     "lon": 135.49761
+     "lon": 135.49761,
+     "place_url": "https://www.google.com/maps/place/%E6%A2%85%E7%94%B0/@34.7005588,135.4957339,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e68d184cbfed:0xcddcd36b1d3ff7b9!8m2!3d34.7005588!4d135.4957339"
     },
     {
      "n": "大阪城（可選）",
      "q": "大阪城西の丸庭園",
      "lat": 34.68554,
-     "lon": 135.52414
+     "lon": 135.52414,
+     "place_url": "https://www.google.com/maps/place/%E5%A4%A7%E9%98%AA%E5%9F%8E+%E8%A5%BF%E4%B9%8B%E4%B8%B8%E5%BA%AD%E5%9C%92/@34.6867809,135.5234455,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e72d0df0295f:0xcfc826f543138d5f!8m2!3d34.6867809!4d135.5234455!16s%2Fg%2F1tfjqlgy?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     }
    ]
   },
@@ -53,25 +58,29 @@
      "n": "道頓堀",
      "q": "道頓堀",
      "lat": 34.66903,
-     "lon": 135.50157
+     "lon": 135.50157,
+     "place_url": "https://www.google.com/maps/place/Dotonbori,+%E4%B8%AD%E5%A4%AE%E5%8D%80%E5%A4%A7%E9%98%AA%E5%B8%82%E5%A4%A7%E9%98%AA%E5%BA%9C+542-0071%E6%97%A5%E6%9C%AC/@34.6687447,135.5015792,17z/data=!4m6!3m5!1s0x6000e71526dc6083:0xe43d6b861e80b709!8m2!3d34.6686471!4d135.5030983!16s%2Fg%2F1pxxyn9jt?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "心齋橋",
      "q": "心斎橋筋商店街",
      "lat": 34.67067,
-     "lon": 135.50133
+     "lon": 135.50133,
+     "place_url": "https://www.google.com/maps/place/%E5%BF%83%E6%96%8E%E6%A9%8B%E7%AD%8B%E5%95%86%E5%BA%97%E8%A1%97/@34.6725086,135.4969883,16z/data=!4m10!1m2!2m1!1z5b-D5paO5qmL562L5ZWG5bqX6KGX!3m6!1s0x6000e713fc37b373:0x625cc4399599c323!8m2!3d34.6725086!4d135.5013657!15sChXlv4Pmlo7mqYvnrYvllYblupfooZdaGiIY5b-D5paO5qmLIOetiyDllYblupcg6KGXkgEGbWFya2V0mgFEQ2k5RFFVbFJRVU52WkVOb2RIbGpSamx2VDIxc2FGb3dhR3haVXpGSllWWmplRlZ0ZUd0TmJXeFRWRVZTTTFKWVl4QULgAQD6AQQILhAg!16s%2Fg%2F1221h6_6?hl=ja&entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "日本橋",
      "q": "でんでんタウン 大阪",
      "lat": 34.65922,
-     "lon": 135.50582
+     "lon": 135.50582,
+     "place_url": "https://www.google.com/maps/place/%E3%81%A7%E3%82%93%E3%81%A7%E3%82%93%E3%82%BF%E3%82%A6%E3%83%B3+%E6%97%A5%E6%9C%AC%E6%A9%8B%E7%AD%8B%E5%95%86%E5%BA%97%E8%A1%97/@34.6596144,135.5058425,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e767fb3facbf:0x77b328bcc17d6a1f!8m2!3d34.6596144!4d135.5058425!16s%2Fg%2F122p7vvx?hl=ja&entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "梅田",
      "q": "梅田 大阪",
      "lat": 34.70342,
-     "lon": 135.49761
+     "lon": 135.49761,
+     "place_url": "https://www.google.com/maps/place/%E6%A2%85%E7%94%B0/@34.7005588,135.4957339,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e68d184cbfed:0xcddcd36b1d3ff7b9!8m2!3d34.7005588!4d135.4957339"
     }
    ]
   },
@@ -86,43 +95,50 @@
      "n": "京都駅",
      "q": "京都駅",
      "lat": 34.98619,
-     "lon": 135.76006
+     "lon": 135.76006,
+     "place_url": "https://www.google.com/maps/place/%E4%BA%AC%E9%83%BD%E9%A7%85/@34.985849,135.7587667,17z/data=!3m1!4b1!4m6!3m5!1s0x600108ae918b02ef:0xb61a446e74a21c08!8m2!3d34.985849!4d135.7587667"
     },
     {
      "n": "金閣寺",
      "q": "金閣寺",
      "lat": 35.03953,
-     "lon": 135.72954
+     "lon": 135.72954,
+     "place_url": "https://www.google.com/maps/place/%E9%87%91%E9%96%A3%E5%AF%BA/@35.03937,135.7292431,17z/data=!3m1!4b1!4m6!3m5!1s0x6001a820c0eb46bd:0xee4272b1c22645f!8m2!3d35.03937!4d135.7292431"
     },
     {
      "n": "清水坂",
      "q": "清水坂 京都",
      "lat": 34.99581,
-     "lon": 135.78189
+     "lon": 135.78189,
+     "place_url": "https://www.google.com/maps/place/Kiyomizuzaka/@34.9956893,135.7818162,17z/data=!3m1!4b1!4m6!3m5!1s0x600109113874ffb7:0xdd4abf73c9c5eb3c!8m2!3d34.9956893!4d135.7818162!16s%2Fg%2F11r9vs36r8?authuser=0&hl=zh-TW&entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "祇園四條",
      "q": "祇園四条駅",
      "lat": 35.00269,
-     "lon": 135.7716
+     "lon": 135.7716,
+     "place_url": "https://www.google.com/maps/place/%E7%A5%97%E5%9C%92%E5%9B%9B%E6%A2%9D/@35.0033014,135.7719122,17z/data=!3m1!4b1!4m6!3m5!1s0x600108c01e8534ab:0x76d91f07d0ec9816!8m2!3d35.0033014!4d135.7719122!16s%2Fg%2F11bc6lk__j?authuser=0&hl=zh-TW&entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "四條河原町",
      "q": "四条河原町",
      "lat": 35.00378,
-     "lon": 135.76932
+     "lon": 135.76932,
+     "place_url": "https://www.google.com/maps/place/%E5%9B%9B%E6%A2%9D%E6%B2%B3%E5%8E%9F%E7%94%BA/@35.0021109,135.7692793,17z/data=!3m1!4b1!4m6!3m5!1s0x600108bfd03e35dd:0x896a64ab7bfc492a!8m2!3d35.0021109!4d135.7692793!16zL20vMGYyejF2?authuser=0&hl=zh-TW&entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "錦市場",
      "q": "錦市場",
      "lat": 35.00502,
-     "lon": 135.76557
+     "lon": 135.76557,
+     "place_url": "https://www.google.com/maps/place/%E9%8C%A6%E5%B8%82%E5%A0%B4/@35.0050258,135.764723,17z/data=!3m1!4b1!4m6!3m5!1s0x6001089ccd8ccb4f:0xb69ea31001ec6c9c!8m2!3d35.0050258!4d135.764723!16s%2Fm%2F03d6_6p?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "先斗町",
      "q": "先斗町",
      "lat": 35.00425,
-     "lon": 135.77121
+     "lon": 135.77121,
+     "place_url": "https://www.google.com/maps/place/%E5%85%88%E6%96%97%E7%94%BA/@35.004736,135.771104,17z/data=!3m1!4b1!4m6!3m5!1s0x6001090061c3cc2b:0xc94decd262021d50!8m2!3d35.004736!4d135.771104!16s%2Fg%2F11yp5jdhpf?authuser=0&hl=zh-TW&entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     }
    ]
   },
@@ -138,37 +154,43 @@
      "n": "三ノ宮",
      "q": "三宮駅",
      "lat": 34.69316,
-     "lon": 135.19286
+     "lon": 135.19286,
+     "place_url": "https://www.google.com/maps/place/%E4%B8%89%E5%AE%AE%E9%A7%85/@34.6946001,135.1953022,17z/data=!3m1!4b1!4m6!3m5!1s0x60008ee54126704d:0x71bbf043492ed9f5!8m2!3d34.6946001!4d135.1953022"
     },
     {
      "n": "北野異人館",
      "q": "北野異人館街",
      "lat": 34.70126,
-     "lon": 135.18973
+     "lon": 135.18973,
+     "place_url": "https://www.google.com/maps/place/Kobe+Kitano+Ijinkan-Gai/@34.7007283,135.1907906,17z/data=!3m1!4b1!4m6!3m5!1s0x60008ee08a15a74f:0xcd6e2f1939ff057a!8m2!3d34.7007283!4d135.1907906!16s%2Fg%2F1q6hzlk34?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "南京町",
      "q": "南京町",
      "lat": 34.68811,
-     "lon": 135.18838
+     "lon": 135.18838,
+     "place_url": "https://www.google.com/maps/place/%E5%8D%97%E4%BA%AC%E7%94%BA+%E4%B8%AD%E8%8F%AF%E8%A1%97/@34.6882142,135.1881104,17z/data=!3m1!4b1!4m6!3m5!1s0x60008efdbdb0aa91:0x1d6f1801d67f1901!8m2!3d34.6882142!4d135.1881104!16s%2Fm%2F02q4tdv?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "メリケンパーク",
      "q": "メリケンパーク",
      "lat": 34.68331,
-     "lon": 135.18932
+     "lon": 135.18932,
+     "place_url": "https://www.google.com/maps/place/%E3%83%A1%E3%83%AA%E3%82%B1%E3%83%B3%E3%83%91%E3%83%BC%E3%82%AF/@34.6822937,135.1886448,17z/data=!3m1!4b1!4m6!3m5!1s0x60008eff88335365:0x840c5ba056b355d7!8m2!3d34.6822937!4d135.1886448"
     },
     {
      "n": "神戶港塔",
      "q": "神戸ポートタワー",
      "lat": 34.68263,
-     "lon": 135.18672
+     "lon": 135.18672,
+     "place_url": "https://www.google.com/maps/place/%E7%A5%9E%E6%88%B6%E6%B8%AF%E5%A1%94/@34.6826316,135.1867244,17z/data=!3m1!4b1!4m6!3m5!1s0x60008f0028e2e4c1:0xb7ee42d807a8ac82!8m2!3d34.6826316!4d135.1867244!16zL20vMDVraF84?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
      "n": "ハーバーランド",
      "q": "神戸ハーバーランド",
      "lat": 34.67851,
-     "lon": 135.18031
+     "lon": 135.18031,
+     "place_url": "https://www.google.com/maps/place/%E7%A5%9E%E6%88%B8%E3%83%8F%E3%83%BC%E3%83%90%E3%83%BC%E3%83%A9%E3%83%B3%E3%83%89/@34.6800711,135.1835143,17z/data=!3m1!4b1!4m6!3m5!1s0x60008f076ec7970f:0xb0ee3c2032217ba5!8m2!3d34.6800711!4d135.1835143"
     }
    ]
   },
@@ -183,13 +205,15 @@
      "n": "大阪駅",
      "q": "大阪駅",
      "lat": 34.7019,
-     "lon": 135.49443
+     "lon": 135.49443,
+     "place_url": "https://www.google.com/maps/place/%E5%A4%A7%E9%98%AA%E9%A7%85/@34.7024854,135.4959506,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e68d95e3a70b:0x1baec822e859c84a!8m2!3d34.7024854!4d135.4959506"
     },
     {
      "n": "KIX",
      "q": "関西国際空港 第1ターミナル",
      "lat": 34.43433,
-     "lon": 135.2442
+     "lon": 135.2442,
+     "place_url": "https://www.google.com/maps/place/%E9%96%A2%E8%A5%BF%E7%A9%BA%E6%B8%AF%E7%AC%AC1%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB/@34.4353955,135.2432552,18z/data=!3m1!5s0x60014c5a3a53cc23:0x9b5e5c228961261b!4m10!1m2!2m1!1z6Zai6KW_5Zu96Zqb56m65rivIOesrDHjgr_jg7zjg5_jg4rjg6s!3m6!1s0x6000b91312bef7b7:0x9c7b89b9c251715b!8m2!3d34.43582!4d135.2448!15sCibplqLopb_lm73pmpvnqbrmuK8g56ysMeOCv-ODvOODn-ODiuODqyIDiAEBWiwiKumWouilvyDlm73pmpsg56m65rivIOesrCAxIOOCv-ODvOODn-ODiuODq5IBCGJ1c19zdG9wmgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5TVU5tZVMxVFREZFJSUkFC4AEA-gEECCcQHA!16s%2Fg%2F11_qtbp29?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     }
    ]
   }

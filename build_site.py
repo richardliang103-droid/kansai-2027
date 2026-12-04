@@ -1928,7 +1928,7 @@ DATA.days.forEach(d=>{
     const box = el("div","daymap");
     box.innerHTML = `<div class="daymap__head"><b>本日地圖</b><span>編號＝當天順序；點名稱開 Google 地圖</span></div>
       <div class="daymap__canvas" id="dm-${d.no}"></div>
-      <div class="daymap__chips">${ms.map((st,i)=>`<a href="${maps(st.q)}" target="_blank" rel="noopener"><i>${i+1}</i>${esc(st.n)}</a>`).join("")}</div>`;
+      <div class="daymap__chips">${ms.map((st,i)=>`<a href="${safeUrl(st.place_url || maps(st.q))}" target="_blank" rel="noopener"><i>${i+1}</i>${esc(st.n)}</a>`).join("")}</div>`;
     host.insertAdjacentHTML("afterend", box.outerHTML);
     (window.__mapJobs = window.__mapJobs || []).push(() => {
       const canvas = sec.querySelector("#dm-"+d.no);
@@ -1942,7 +1942,7 @@ DATA.days.forEach(d=>{
           if(!st.lat || !st.lon) return;
           const ic = L.divIcon({className:"dmk", html:`<span>${i+1}</span>`, iconSize:[22,22], iconAnchor:[11,11]});
           L.marker([st.lat, st.lon], {icon:ic, title:st.n}).addTo(map)
-            .bindPopup(`<a href="${maps(st.q)}" target="_blank" rel="noopener">${esc(st.n)}</a>`);
+            .bindPopup(`<a href="${safeUrl(st.place_url || maps(st.q))}" target="_blank" rel="noopener">${esc(st.n)}</a>`);
         });
         if(pts.length) map.fitBounds(pts, {padding:[30,30], maxZoom:14});
         setTimeout(()=>map.invalidateSize(), 120);
