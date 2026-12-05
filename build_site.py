@@ -1233,7 +1233,13 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16p
 .hero{background:#010102;border-bottom:1px solid #23252A}
 .hero__bar{background:#010102;border-bottom:1px solid #23252A;color:#8A8F98;font-family:var(--mono);font-size:11px;letter-spacing:.02em}
 .hero__bar .wrap{height:40px}
-.hero__bar .tag{background:#141516;color:#D0D6E0;border:1px solid #23252A;border-radius:4px;padding:2px 7px;font-weight:400}
+.hero__bar .tag{background:#141516;color:#D0D6E0;border:1px solid #23252A;border-radius:4px;padding:2px 7px;font-weight:400;white-space:nowrap}
+.hero__bar .wrap{overflow-x:auto;scrollbar-width:none}
+.hero__bar .wrap::-webkit-scrollbar{display:none}
+.hero__bar .tag{flex:0 0 auto}
+.hero__bar a.tag{text-decoration:none}
+.hero__bar a.tag:hover{background:#1C1D20;color:#F7F8F8;border-color:#34343A}
+[data-theme="light"] .hero__bar a.tag:hover{background:#ECEEF2;color:#08090A;border-color:#D7D9DE}
 .hero__stage{background:#010102;padding:88px 0 0}
 .hero__grid{grid-template-columns:1.35fr .9fr;gap:56px;align-items:center}
 .hero .kicker{color:#8A8F98;font-size:13px;font-weight:500;letter-spacing:.4px}
@@ -1518,6 +1524,7 @@ html[data-theme="light"]{
 [data-theme="light"] .taxcard strong{color:#08090A}
 [data-theme="light"] .taxcard a{color:#4F5AC0}
 @media (max-width:600px){.taxgrid{grid-template-columns:1fr}}
+@media (max-width:600px){.hero__bar .wrap>span:not(.tag){display:none}}
 
 /* theme toggle */
 .theme-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:999px;border:1px solid #23252A;background:#0F1011;color:#8A8F98;font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer}
@@ -1687,6 +1694,7 @@ html[data-theme="light"]{
 <header class="hero">
   <div class="hero__bar"><div class="wrap">
     <span class="tag">KIX → OSAKA</span>
+    <a class="tag tag--link" href="#taxfree">退稅攻略</a>
     <span>IT210　TPE 06:55 ／ KIX 10:25</span>
     <span class="right">2027.02.02 TUE　·　2 ADULTS + 1 CHILD</span>
   </div></div>
@@ -1696,7 +1704,7 @@ html[data-theme="light"]{
         <div class="kicker">KANSAI · JAPAN · FAMILY TRIP</div>
         <h1>KANSAI<span class="cn">關西 2027</span></h1>
         <p class="lede">大阪梅田為基地：一天大阪市區、一天京都、一天神戶。<span class="nw">二大一小</span>，<span class="nw">慢慢走、好好吃。</span></p>
-        <div class="hero-cta"><a class="btn btn-primary" href="#day-1">查看 5 天行程</a><a class="btn btn-secondary" href="#checklist">行前清單</a></div>
+        <div class="hero-cta"><a class="btn btn-primary" href="#day-1">查看 5 天行程</a><a class="btn btn-secondary" href="#taxfree">退稅攻略</a><a class="btn btn-secondary" href="#checklist">行前清單</a></div>
         <div class="dest">
           <span><b>5</b> DAYS</span>
           <span><b>4</b> NIGHTS</span>
@@ -1806,9 +1814,21 @@ $("#cd").textContent = days > 0 ? days : (days===0 ? "TODAY" : "—");
 /* nav */
 const nav = $("#nav");
 nav.appendChild(el("span","brand","KANSAI 2027"));
-const navItems = [["overview","總覽"],["transport","交通"],["tickets","門票"],["checklist","清單"],["food","美食"],["glossary","日語"]];
+const navItems = [["overview","總覽"],["transport","交通"],["tickets","門票"],["taxfree","退稅"],["checklist","清單"],["food","美食"],["glossary","日語"]];
 DATA.days.forEach(d=>navItems.splice(1+ (d.no-1),0,[`day-${d.no}`,`Day ${d.no}`]));
 navItems.forEach(([id,label])=>{ const a=el("a",null,label); a.href="#"+id; nav.appendChild(a); });
+/* in-page anchors: jump instantly (long page, sticky nav) */
+document.addEventListener("click",e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a) return;
+  const id=a.getAttribute("href").slice(1);
+  if(!id) return;
+  const t=document.getElementById(id);
+  if(!t) return;
+  e.preventDefault();
+  history.pushState(null,"","#"+id);
+  t.scrollIntoView({behavior:"instant",block:"start"});
+});
 const tbtn=el("button","theme-toggle");
 tbtn.type="button";
 const SUN='<svg class="ico ico-sun" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.1 3.1l1.1 1.1M11.8 11.8l1.1 1.1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
