@@ -143,11 +143,11 @@
    ]
   },
   "4": {
-   "label": "神戶 · 光之祭典",
+   "label": "神戶 · Ishida · 港區夜景",
    "gallery": [
     "kitano",
-    "meriken",
-    "luminarie"
+    "kobe_beef",
+    "meriken"
    ],
    "mapstops": [
     {
@@ -163,6 +163,13 @@
      "lat": 34.70126,
      "lon": 135.18973,
      "place_url": "https://www.google.com/maps/place/Kobe+Kitano+Ijinkan-Gai/@34.7007283,135.1907906,17z/data=!3m1!4b1!4m6!3m5!1s0x60008ee08a15a74f:0xcd6e2f1939ff057a!8m2!3d34.7007283!4d135.1907906!16s%2Fg%2F1q6hzlk34?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
+    },
+    {
+     "n": "神戶牛排 Ishida 本店",
+     "q": "神戸牛ステーキ Ishida 本店",
+     "lat": 34.694164,
+     "lon": 135.192505,
+     "place_url": "https://www.google.com/maps/search/?api=1&query=%E7%A5%9E%E6%88%B8%E7%89%9B%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD+Ishida+%E6%9C%AC%E5%BA%97"
     },
     {
      "n": "南京町",
