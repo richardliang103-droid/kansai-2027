@@ -520,6 +520,53 @@ def parse_open(body: str) -> list[dict]:
     return out
 
 
+def parse_taxfree(body: str) -> dict:
+    sec = section(body, r"## 12\. 購物退稅與台灣入境申報")
+    blocks: list[dict] = []
+    intro: list[str] = []
+    cur: dict | None = None
+    for raw in sec.splitlines():
+        line = raw.rstrip()
+        if line.startswith("### "):
+            cur = {"title": line[4:].strip(), "items": []}
+            blocks.append(cur)
+        elif cur is None and line.startswith(">"):
+            text = re.sub(r"^>\s*", "", line).strip()
+            text = re.sub(r"^\d+\.\s*", "", text)
+            if text and not text.startswith("[!"):
+                intro.append(text)
+        elif cur is not None and line.startswith("- "):
+            cur["items"].append(line[2:].strip())
+    return {"intro": intro, "blocks": [b for b in blocks if b["items"]]}
+
+
+def md_inline(text: str) -> str:
+    s = escape(text)
+    s = re.sub(
+        r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+        r'<a href="\2" target="_blank" rel="noopener">\1</a>',
+        s,
+    )
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    return s
+
+
+def render_taxfree(data: dict) -> str:
+    intro = "".join(f"<li>{md_inline(t)}</li>" for t in data.get("intro") or [])
+    cards = []
+    for block in data.get("blocks") or []:
+        items = "".join(f"<li>{md_inline(i)}</li>" for i in block["items"])
+        cards.append(f'<div class="taxcard"><h3>{escape(block["title"])}</h3><ul>{items}</ul></div>')
+    return (
+        '<section id="taxfree"><div class="wrap">\n'
+        '  <div class="sec-head"><span class="no">TAX FREE</span><h2>購物退稅與回國申報</h2>'
+        '<span class="sub">2026-11 新制 · KIX T1 4F</span></div>\n'
+        f'  <ul class="taxintro">{intro}</ul>\n'
+        f'  <div class="taxgrid">{"".join(cards)}</div>\n'
+        "</div></section>\n\n"
+    )
+
+
 def parse_glossary(body: str) -> list[list[str]]:
     sec = section(body, r"## 附錄：常用日語對照")
     return [r for r in parse_table([ln for ln in sec.splitlines() if ln.strip().startswith("|")]) if len(r) >= 2]
@@ -695,6 +742,7 @@ def build_data(food_note: pathlib.Path | None = None) -> dict:
         "transport": parse_transport(body),
         "tickets": parse_tickets(body),
         "checklist": parse_checklist(body),
+        "taxfree": parse_taxfree(body),
         "open": parse_open(body),
         "glossary": parse_glossary(body),
         "food": parse_food(food_note),
@@ -1452,6 +1500,25 @@ html[data-theme="light"]{
 [data-theme="light"] footer h4{color:#08090A}
 [data-theme="light"] .credits{color:#6B7280}
 
+/* tax refund */
+.taxintro{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.taxintro li{padding-left:18px;position:relative}
+.taxintro li:before{content:"—";position:absolute;left:0;color:var(--accent)}
+.taxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.taxcard{background:#0F1011;border:1px solid #23252A;border-radius:12px;padding:18px 20px}
+.taxcard h3{margin:0 0 10px;font-size:14px;font-weight:600;letter-spacing:.01em;color:#F7F8F8}
+.taxcard ul{margin:0;padding-left:16px;display:grid;gap:7px}
+.taxcard li{font-size:13px;line-height:1.7;color:#B6BAC2}
+.taxcard strong{color:#F7F8F8;font-weight:600}
+.taxcard a{color:#8B95F0;text-decoration:none;border-bottom:1px solid rgba(94,106,210,.45)}
+.taxcard a:hover{color:#B4BAF7}
+[data-theme="light"] .taxcard{background:#FAFAFB;border-color:#E6E7EB}
+[data-theme="light"] .taxcard h3{color:#08090A}
+[data-theme="light"] .taxcard li{color:#3C4149}
+[data-theme="light"] .taxcard strong{color:#08090A}
+[data-theme="light"] .taxcard a{color:#4F5AC0}
+@media (max-width:600px){.taxgrid{grid-template-columns:1fr}}
+
 /* theme toggle */
 .theme-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:999px;border:1px solid #23252A;background:#0F1011;color:#8A8F98;font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer}
 .theme-toggle:hover{color:#F7F8F8;border-color:#34343A}
@@ -1690,6 +1757,8 @@ html[data-theme="light"]{
   <div class="sec-head"><span class="no">TICKETS</span><h2>門票與場館</h2><span class="sub">價格為 2026-11 查得</span></div>
   <div class="tix" id="tickets-body"></div>
 </div></section>
+
+__TAXFREE_SECTION__
 
 <section id="checklist"><div class="wrap">
   <div class="sec-head"><span class="no">CHECK</span><h2>行前重查清單</h2><span class="sub">勾選狀態存在這台裝置</span></div>
@@ -2250,6 +2319,7 @@ def render(data: dict) -> str:
     html = html.replace("__SITE_URL__", data["meta"].get("site_url", ""))
     html = html.replace("__FOOD_COUNT__", str(len(food)))
     html = html.replace("__FOOD_SECTION__", food_section)
+    html = html.replace("__TAXFREE_SECTION__", render_taxfree(data.get("taxfree") or {}))
     public_meta = {k: v for k, v in data["meta"].items() if k not in ("privacy", "site_url")}
     public_data = {k: v for k, v in data.items() if k != "food"}
     payload = json.dumps({**public_data, "meta": public_meta}, ensure_ascii=False, separators=(",", ":"))
@@ -2306,6 +2376,8 @@ def validate_data(data: dict) -> None:
         errors.append("no food items parsed (check the food note path)")
     if not data.get("checklist"):
         errors.append("no checklist items parsed")
+    if not (data.get("taxfree") or {}).get("blocks"):
+        errors.append("no taxfree blocks parsed (check section 12 headings)")
     if errors:
         raise ValueError("build validation failed:\n- " + "\n- ".join(errors))
     print(f"validated · {len(days)} days · {total_rows} rows · {total_meals} meal items")
