@@ -812,8 +812,10 @@ a{color:inherit}
 .hero .kicker:before{content:"";width:26px;height:3px;background:var(--accent)}
 .hero .lede{max-width:34em;margin:20px 0 0;color:var(--ink-2);font-size:15px;text-wrap:pretty;line-height:1.8}
 .hero .dest{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.dest span{font-family:var(--mono);font-size:12px;border:1px solid var(--rule-dark);padding:5px 10px;background:var(--panel)}
-.dest span b{color:var(--accent)}
+.dest span,.dest a{font-family:var(--mono);font-size:12px;border:1px solid var(--rule-dark);padding:5px 10px;background:var(--panel)}
+.dest a{text-decoration:none;transition:border-color .15s,background .15s}
+.dest a:hover{border-color:var(--accent);background:var(--bg)}
+.dest span b,.dest a b{color:var(--accent)}
 
 /* ticket stub */
 .ticket{background:var(--panel);border:2px solid var(--ink);position:relative;padding:26px 28px;transform:translateZ(40px)}
@@ -830,8 +832,8 @@ a{color:inherit}
 
 /* route strip */
 .route{border-top:2px solid var(--ink);margin-top:44px;background:var(--panel)}
-.route__in{display:grid;grid-template-columns:repeat(6,1fr);position:relative}
-.route__in:before{content:"";position:absolute;left:8.3%;right:8.3%;top:36px;height:4px;background:linear-gradient(90deg,var(--d1) 0 25%,var(--d2) 25% 50%,var(--d3) 50% 75%,var(--d4) 75% 100%)}
+.route__in{display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.route__in:before{content:"";position:absolute;left:10%;right:10%;top:36px;height:4px;background:linear-gradient(90deg,var(--d1) 0 20%,var(--d2) 20% 40%,var(--d3) 40% 60%,var(--d4) 60% 80%,var(--d5) 80% 100%)}
 .route a{position:relative;text-decoration:none;padding:29px 14px 14px;border-right:1px solid var(--rule);display:block}
 .route a:last-child{border-right:0}
 .route .dot{width:14px;height:14px;border-radius:50%;background:var(--panel);border:4px solid var(--c,var(--ink));position:relative;margin:0 0 12px;z-index:1}
@@ -1079,8 +1081,8 @@ body{background:var(--bg);color:var(--ink);letter-spacing:.01em}
 .hero h1{font-family:var(--sans);font-weight:300;font-size:clamp(34px,4.6vw,58px);letter-spacing:.16em;line-height:1;margin-top:16px}
 .hero h1 .cn{font-weight:300;font-size:clamp(20px,2.4vw,28px);letter-spacing:.30em;margin-top:20px;color:var(--ink-2)}
 .hero .lede{color:var(--ink-2);font-size:14px;line-height:2;max-width:32em}
-.dest span{background:transparent;border:1px solid var(--rule);color:var(--ink-2);font-size:11px;letter-spacing:.08em}
-.dest span b{color:var(--ink);font-weight:500}
+.dest span,.dest a{background:transparent;border:1px solid var(--rule);color:var(--ink-2);font-size:11px;letter-spacing:.08em}
+.dest span b,.dest a b{color:var(--ink);font-weight:500}
 .ticket{border:1px solid var(--rule);background:var(--panel);padding:26px 30px;transform:none;box-shadow:none}
 .ticket:before,.ticket:after{background:var(--bg);border-color:var(--rule)}
 .ticket .row{border-bottom:1px solid var(--rule);padding:10px 0}
@@ -1247,8 +1249,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16p
 .hero h1{font-family:var(--display);font-weight:600;font-size:clamp(48px,6.4vw,76px);line-height:1.05;letter-spacing:-2.6px;margin-top:16px;color:#F7F8F8}
 .hero h1 .cn{font-family:var(--display);font-weight:500;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.6px;line-height:1.25;margin-top:18px;color:#D0D6E0}
 .hero .lede{color:#8A8F98;font-size:18px;line-height:1.5;max-width:34em;margin-top:20px;letter-spacing:-.1px}
-.dest span{background:#0F1011;border:1px solid #23252A;border-radius:4px;color:#8A8F98;font-family:var(--mono);font-size:11px;padding:4px 8px}
-.dest span b{color:#F7F8F8;font-weight:500}
+.dest span,.dest a{background:#0F1011;border:1px solid #23252A;border-radius:4px;color:#8A8F98;font-family:var(--mono);font-size:11px;padding:4px 8px}
+.dest span b,.dest a b{color:#F7F8F8;font-weight:500}
 .ticket{background:#0F1011;border:1px solid #23252A;border-radius:16px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .ticket:before,.ticket:after{display:none}
 .ticket .row{border-bottom:1px solid #23252A;padding:10px 0}
@@ -1405,8 +1407,8 @@ html[data-theme="light"]{
 [data-theme="light"] .hero h1{color:#08090A}
 [data-theme="light"] .hero h1 .cn{color:#3C4149}
 [data-theme="light"] .hero .lede{color:#6B7280}
-[data-theme="light"] .dest span{background:#FFFFFF;border-color:#E1E3E7;color:#6B7280}
-[data-theme="light"] .dest span b{color:#08090A}
+[data-theme="light"] .dest span,[data-theme="light"] .dest a{background:#FFFFFF;border-color:#E1E3E7;color:#6B7280}
+[data-theme="light"] .dest span b,[data-theme="light"] .dest a b{color:#08090A}
 [data-theme="light"] .btn-secondary{background:#FFFFFF;color:#08090A;border-color:#E1E3E7}
 [data-theme="light"] .btn-secondary:hover{background:#F5F6F6;border-color:#C9CCD2}
 [data-theme="light"] .ticket{background:#FAFAFB;border-color:#E6E7EB;box-shadow:inset 0 1px 0 rgba(0,0,0,.03)}
@@ -1684,10 +1686,47 @@ html[data-theme="light"]{
 .dmk.on span{background:#101418;color:#fff}
 @media (max-width:640px){.daymap__canvas{height:240px}}
 @media print{.daymap{display:none}}
+
+/* ---------- footer: dossier ---------- */
+footer{padding:0}
+.foot-top{display:grid;grid-template-columns:1.05fr 1.2fr;gap:48px;padding:56px 0 40px;border-bottom:1px solid var(--rule)}
+.foot-word{font-family:var(--sans);font-weight:600;font-size:clamp(30px,4.2vw,46px);letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.foot-word span{color:var(--muted);font-weight:400}
+.foot-sub{margin:14px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.foot-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.foot-cols h4{margin:0 0 12px}
+.foot-cols a{display:block;padding:3px 0;font-family:var(--sans);font-size:12.5px;color:var(--ink-2);text-decoration:none;transition:color .15s}
+.foot-cols a:hover{color:var(--accent)}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;padding:34px 0;border-bottom:1px solid var(--rule)}
+.foot-note p{margin:0 0 10px;max-width:62ch;line-height:1.8;color:var(--muted)}
+.foot-note code{font-family:var(--mono);font-size:10.5px;color:var(--ink-2)}
+.foot-credits .credits{max-height:118px;overflow:auto;line-height:1.75}
+.foot-bottom{display:flex;align-items:center;gap:18px;padding:18px 0 26px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted)}
+.foot-built{margin-left:auto}
+.foot-top-link{color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;white-space:nowrap}
+.foot-top-link:hover{border-color:currentColor}
+@media (max-width:820px){
+  .foot-top{grid-template-columns:1fr;gap:30px;padding:40px 0 30px}
+  .foot-grid{grid-template-columns:1fr;gap:26px;padding:28px 0}
+  .foot-bottom{flex-wrap:wrap;gap:10px 16px}
+  .foot-built{margin-left:0}
+}
+@media (max-width:520px){.foot-cols{grid-template-columns:1fr 1fr;gap:22px}}
+.nb{white-space:nowrap}
+@media (max-width:600px){
+  .sec-head{flex-wrap:wrap;gap:4px 14px}
+  .sec-head h2{white-space:nowrap}
+  .sec-head .sub{margin-left:0;width:100%}
+}
+
+/* scroll progress */
+.progress{position:fixed;top:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;z-index:80;pointer-events:none}
+@media print{.progress{display:none}}
 </style>
 <script>try{var _t=localStorage.getItem("kansai-theme");if(!_t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches){_t="light";}if(_t==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
 </head>
-<body>
+<body id="top">
+<div class="progress" id="progress" aria-hidden="true"></div>
 <a class="skip-link" href="#overview">跳至主要內容</a>
 <nav class="nav"><div class="wrap navrow"><div class="nav__in" id="nav"></div></div></nav>
 
@@ -1711,6 +1750,7 @@ html[data-theme="light"]{
           <span>梅田 <b>⇄</b> 京都</span>
           <span>梅田 <b>⇄</b> 神戶</span>
           <span>大阪市區 <b>＋</b> 梅田</span>
+          <a href="#food">美食 <b>__FOOD_COUNT__</b></a>
         </div>
       </div>
       <div class="ticket">
@@ -1728,7 +1768,6 @@ html[data-theme="light"]{
       <a href="#day-3" style="--c:#0072BC"><div class="dot" style="--c:#0072BC"></div><div class="code">D3 · 02.04</div><div class="nm">京都 · 河原町</div></a>
       <a href="#day-4" style="--c:#6F2C91"><div class="dot" style="--c:#6F2C91"></div><div class="code">D4 · 02.05</div><div class="nm">神戶 · Ishida · 港區夜景</div></a>
       <a href="#day-5" style="--c:#00875A"><div class="dot" style="--c:#00875A"></div><div class="code">D5 · 02.06</div><div class="nm">梅田採買 · 返程</div></a>
-      <a href="#food" style="--c:#E85D04"><div class="dot" style="--c:#E85D04"></div><div class="code">FOOD</div><div class="nm">美食 · __FOOD_COUNT__</div></a>
     </div></div>
   </div></div>
 </header>
@@ -1786,14 +1825,32 @@ __FOOD_SECTION__
   <div class="gloss" id="gloss-body"></div>
 </div></section>
 
-<footer><div class="wrap"><div class="grid">
-  <div>
-    <h4>資料來源與同步</h4>
-    <p>本頁由 Obsidian 筆記 <code>__NOTE__</code> 產生（最後同步 __BUILT__）。修改筆記後執行 <code>python3 build_site.py</code>，或讓 <code>build_site.py --watch</code> 常駐自動重建。</p>
-    <p>票價、時刻與營業時間為 2026-11 查得資料，出發前 4–6 週需重新確認。照片來自 Wikimedia Commons，授權與作者如下。</p>
+<footer><div class="wrap">
+  <div class="foot-top">
+    <div class="foot-brand">
+      <div class="foot-word">KANSAI <span>2027</span></div>
+      <p class="foot-sub">2027.02.02 — 02.06　·　大阪進出　·　2 大 1 小</p>
+    </div>
+    <div class="foot-cols">
+      <div><h4>行程</h4><a href="#overview">總覽</a><a href="#day-1">Day 1</a><a href="#day-2">Day 2</a><a href="#day-3">Day 3</a><a href="#day-4">Day 4</a><a href="#day-5">Day 5</a></div>
+      <div><h4>資訊</h4><a href="#transport">交通</a><a href="#tickets">門票</a><a href="#taxfree">退稅</a></div>
+      <div><h4>補給</h4><a href="#checklist">清單</a><a href="#food">美食</a><a href="#glossary">日語</a></div>
+    </div>
   </div>
-  <div><h4>圖片授權</h4><div class="credits" id="credits"></div></div>
-</div></div></footer>
+  <div class="foot-grid">
+    <div class="foot-note">
+      <h4>資料來源與同步</h4>
+      <p>本頁由 Obsidian 筆記 <code>__NOTE__</code> 產生（最後同步 <span class="nb">__BUILT__</span>）。修改筆記後執行 <code>python3 build_site.py</code>，或讓 <code>build_site.py --watch</code> 常駐自動重建。</p>
+      <p>票價、時刻與營業時間為 2026-11 查得資料，出發前 4–6 週需重新確認。</p>
+    </div>
+    <div class="foot-credits"><h4>圖片授權 · Wikimedia Commons</h4><div class="credits" id="credits"></div></div>
+  </div>
+  <div class="foot-bottom">
+    <span>Obsidian → build_site.py → GitHub Pages</span>
+    <span class="foot-built">LAST BUILD __BUILT__</span>
+    <a class="foot-top-link" href="#top">回到頂端 ↑</a>
+  </div>
+</div></footer>
 
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -1851,6 +1908,11 @@ tbtn.addEventListener("click",()=>{
 document.querySelector('.navrow').appendChild(tbtn);
 let sections=[];
 function markNav(){
+  const prog=document.getElementById("progress");
+  if(prog){
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    prog.style.transform="scaleX("+(max>0?Math.min(1,window.scrollY/max):0)+")";
+  }
   sections=[...document.querySelectorAll("section[id], .day[id]")];
   if(!sections.length) return;
   const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
