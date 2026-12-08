@@ -94,16 +94,16 @@
     {
      "n": "京都駅",
      "q": "京都駅",
-     "lat": 34.98619,
-     "lon": 135.76006,
-     "place_url": "https://www.google.com/maps/place/%E4%BA%AC%E9%83%BD%E9%A7%85/@34.985849,135.7587667,17z/data=!3m1!4b1!4m6!3m5!1s0x600108ae918b02ef:0xb61a446e74a21c08!8m2!3d34.985849!4d135.7587667"
+     "lat": 34.985849,
+     "lon": 135.7587667,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJ7wKLka4IAWARCByidG5EGrY"
     },
     {
      "n": "金閣寺",
      "q": "金閣寺",
-     "lat": 35.03953,
-     "lon": 135.72954,
-     "place_url": "https://www.google.com/maps/place/%E9%87%91%E9%96%A3%E5%AF%BA/@35.03937,135.7292431,17z/data=!3m1!4b1!4m6!3m5!1s0x6001a820c0eb46bd:0xee4272b1c22645f!8m2!3d35.03937!4d135.7292431"
+     "lat": 35.03937,
+     "lon": 135.7292431,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJvUbrwCCoAWARX2QiHCsn5A4"
     },
     {
      "n": "清水坂",
@@ -121,10 +121,10 @@
     },
     {
      "n": "四條河原町",
-     "q": "四条河原町",
-     "lat": 35.00378,
-     "lon": 135.76932,
-     "place_url": "https://www.google.com/maps/place/%E5%9B%9B%E6%A2%9D%E6%B2%B3%E5%8E%9F%E7%94%BA/@35.0021109,135.7692793,17z/data=!3m1!4b1!4m6!3m5!1s0x600108bfd03e35dd:0x896a64ab7bfc492a!8m2!3d35.0021109!4d135.7692793!16zL20vMGYyejF2?authuser=0&hl=zh-TW&entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
+     "q": "京都河原町駅（四條河原町商圈起點）",
+     "lat": 35.0037565,
+     "lon": 135.76874859999998,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJt1KKCpUIAWARE77F3iQNKYk"
     },
     {
      "n": "錦市場",
@@ -152,10 +152,10 @@
    "mapstops": [
     {
      "n": "三ノ宮",
-     "q": "三宮駅",
-     "lat": 34.69316,
-     "lon": 135.19286,
-     "place_url": "https://www.google.com/maps/place/%E4%B8%89%E5%AE%AE%E9%A7%85/@34.6946001,135.1953022,17z/data=!3m1!4b1!4m6!3m5!1s0x60008ee54126704d:0x71bbf043492ed9f5!8m2!3d34.6946001!4d135.1953022"
+     "q": "JR 三ノ宮駅",
+     "lat": 34.6946001,
+     "lon": 135.1953022,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJMyrOC-OOAGARaYTs9vv5t4w"
     },
     {
      "n": "北野異人館",
@@ -167,9 +167,9 @@
     {
      "n": "神戶牛排 Ishida 本店",
      "q": "神戸牛ステーキ Ishida 本店",
-     "lat": 34.694164,
-     "lon": 135.192505,
-     "place_url": "https://www.google.com/maps/search/?api=1&query=%E7%A5%9E%E6%88%B8%E7%89%9B%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD+Ishida+%E6%9C%AC%E5%BA%97"
+     "lat": 34.694162399999996,
+     "lon": 135.1925201,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJn-7FjeSOAGARmnYsKmm2xGM"
     },
     {
      "n": "南京町",
@@ -181,9 +181,9 @@
     {
      "n": "メリケンパーク",
      "q": "メリケンパーク",
-     "lat": 34.68331,
-     "lon": 135.18932,
-     "place_url": "https://www.google.com/maps/place/%E3%83%A1%E3%83%AA%E3%82%B1%E3%83%B3%E3%83%91%E3%83%BC%E3%82%AF/@34.6822937,135.1886448,17z/data=!3m1!4b1!4m6!3m5!1s0x60008eff88335365:0x840c5ba056b355d7!8m2!3d34.6822937!4d135.1886448"
+     "lat": 34.682293699999995,
+     "lon": 135.1886448,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJZVMziP-OAGAR11WzVqBbDIQ"
     },
     {
      "n": "神戶港塔",
@@ -195,9 +195,9 @@
     {
      "n": "ハーバーランド",
      "q": "神戸ハーバーランド",
-     "lat": 34.67851,
-     "lon": 135.18031,
-     "place_url": "https://www.google.com/maps/place/%E7%A5%9E%E6%88%B8%E3%83%8F%E3%83%BC%E3%83%90%E3%83%BC%E3%83%A9%E3%83%B3%E3%83%89/@34.6800711,135.1835143,17z/data=!3m1!4b1!4m6!3m5!1s0x60008f076ec7970f:0xb0ee3c2032217ba5!8m2!3d34.6800711!4d135.1835143"
+     "lat": 34.6800711,
+     "lon": 135.1835143,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJD5fHbgePAGARpXshMiA87rA"
     }
    ]
   },
@@ -211,16 +211,16 @@
     {
      "n": "大阪駅",
      "q": "大阪駅",
-     "lat": 34.7019,
-     "lon": 135.49443,
-     "place_url": "https://www.google.com/maps/place/%E5%A4%A7%E9%98%AA%E9%A7%85/@34.7024854,135.4959506,17z/data=!3m1!4b1!4m6!3m5!1s0x6000e68d95e3a70b:0x1baec822e859c84a!8m2!3d34.7024854!4d135.4959506"
+     "lat": 34.7024854,
+     "lon": 135.4959506,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJC6fjlY3mAGARSshZ6CLIrhs"
     },
     {
      "n": "KIX",
      "q": "関西国際空港 第1ターミナル",
-     "lat": 34.43433,
-     "lon": 135.2442,
-     "place_url": "https://www.google.com/maps/place/%E9%96%A2%E8%A5%BF%E7%A9%BA%E6%B8%AF%E7%AC%AC1%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB/@34.4353955,135.2432552,18z/data=!3m1!5s0x60014c5a3a53cc23:0x9b5e5c228961261b!4m10!1m2!2m1!1z6Zai6KW_5Zu96Zqb56m65rivIOesrDHjgr_jg7zjg5_jg4rjg6s!3m6!1s0x6000b91312bef7b7:0x9c7b89b9c251715b!8m2!3d34.43582!4d135.2448!15sCibplqLopb_lm73pmpvnqbrmuK8g56ysMeOCv-ODvOODn-ODiuODqyIDiAEBWiwiKumWouilvyDlm73pmpsg56m65rivIOesrCAxIOOCv-ODvOODn-ODiuODq5IBCGJ1c19zdG9wmgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5TVU5tZVMxVFREZFJSUkFC4AEA-gEECCcQHA!16s%2Fg%2F11_qtbp29?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
+     "lat": 34.4348282,
+     "lon": 135.2446195,
+     "place_url": "https://www.google.com/maps/place/?q=place_id:ChIJ6zwsGm65AGAR9CFwrZiE-6c"
     }
    ]
   }
