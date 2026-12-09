@@ -2005,12 +2005,13 @@ DATA.days.forEach(d=>{
   const mealAcc = (m) => {
     const items = m.items || [];
     const first = items.length ? items[0].name : "";
+    const pickLabel = (items[0]?.detail || "").startsWith("待訂位") ? "待訂位" : "首選";
     return `<details class="mealacc"><summary>
         <span class="mealacc__slot">${esc(m.slot)}</span>
         <b>${esc(items.length === 1 ? first : (m.area || ""))}</b>
-        ${items.length > 1 ? `<span class="mealacc__pick">首選 ${esc(first)}</span><span class="mealacc__n">${items.length} 個選項</span>` : `<span class="mealacc__n">1 家</span>`}</summary>
+        ${items.length > 1 ? `<span class="mealacc__pick">${pickLabel} ${esc(first)}</span><span class="mealacc__n">${items.length} 個選項</span>` : `<span class="mealacc__n">1 家</span>`}</summary>
       <ol class="mealacc__list">${items.map((it,i)=>`<li>
-        <div class="nm">${esc(it.name)}${(i===0 && items.length>1)?'<span class="pick">首選</span>':""}</div>
+        <div class="nm">${esc(it.name)}${(i===0 && items.length>1)?`<span class="pick">${pickLabel}</span>`:""}</div>
         ${it.desc?`<div class="dsc">${esc(it.desc)}</div>`:""}
         <div class="dt">${it.type ? (/飯店|早餐|便利|美食街|自助餐/.test(it.type) ? `<span class="mtag mtag--plain">${esc(it.type)}</span>` : `<button type="button" class="mtag" data-t="${esc(it.type)}" data-goto="${esc(it.type)}" title="在美食頁篩選「${esc(it.type)}」">${esc(it.type)}</button>`) : ""}${it.type ? "　" : ""}${esc(it.detail)}</div>
         <div class="lk">${(it.links||[]).map(l=>`<a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.text === "官方" ? "官網" : l.text)}</a>`).join("")}</div>
