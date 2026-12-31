@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 158 46" fill="none" stroke="#1b343b" stroke-width="1.7" stroke-linejoin="round">
+  <defs>
+    <g id="wheels" fill="#304951">
+      <path d="M-10-5h20l-3 5H-7Z"/>
+      <circle cx="-5.5" r="3.1"/><circle cx="5.5" r="3.1"/>
+    </g>
+    <g id="windows" fill="#315362" stroke-width="1.1">
+      <rect width="8" height="7.8" rx="1"/><rect x="11" width="8" height="7.8" rx="1"/>
+      <path d="M2 6 5 2m8 4 3-4" stroke="#9eafb2" stroke-width="1.6"/>
+    </g>
+    <g id="car">
+      <use xlink:href="#wheels" x="16" y="41"/><use xlink:href="#wheels" x="61" y="41"/>
+      <path fill="#43545b" d="M27 36h21v5H27z"/>
+      <path fill="#bcc3b9" d="M10 14v-4h13v4m32 0v-4h11v4M32 10h11"/>
+      <path fill="#c34329" d="M1.5 35.5V19c0-3.8 2.7-5.8 7-5.8h65c1.7 0 2.2 1 2.2 2.4v20c0 1.2-.6 1.8-2 1.8h-70q-2.2 0-2.2-1.9Z"/>
+      <path d="M2.4 17.4h72.5v12H2.4Z" fill="#fff3d1" stroke="none"/>
+      <path d="M2 32.1h73" stroke="#fbe1aa" stroke-width="1.2"/>
+      <use xlink:href="#windows" x="19" y="19.5"/><use xlink:href="#windows" x="40.5" y="19.5"/>
+      <path d="M15.5 36V18h-7v18m54 0V18H70v18" stroke-width="1"/>
+      <path d="M1.8 20h3.7v7.5H1.8M11 20h2v6.5h-2zm54.4 0h2v6.5h-2z" fill="#204354"/>
+      <path d="M4 32h2" stroke="#fff7d4" stroke-width="2.4"/>
+    </g>
+  </defs>
+  <path fill="#304951" d="M73 19h13v17H73Z"/>
+  <path d="m33 11 4-3-7-3 8-3 7 3-8 3m-4-6h11" stroke-width="1.4"/>
+  <use xlink:href="#car"/><use xlink:href="#car" transform="translate(158 0) scale(-1 1)"/>
+</svg>

@@ -1,0 +1,489 @@
+/* 關西旅行手帖 · 紙張、油墨與朱印 */
+@font-face {
+  font-family: "Kansai Mincho";
+  src: url("fonts/kansai-serif.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --paper: #faf7ef;
+  --panel: #fffdf7;
+  --wash: #f2eee3;
+  --ink: #19323b;
+  --body: #2b4144;
+  --muted: #5e6966;
+  --rule: #d5d3c6;
+  --rail: #6a7e7b;
+  --red: #b73623;
+  --red-wash: #f9e8d9;
+  --teal: #17615c;
+  --teal-wash: #e4efea;
+  --sans: "Helvetica Neue", Arial, "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --serif: "Kansai Mincho", "Songti TC", "Noto Serif CJK TC", "Yu Mincho", "PMingLiU", serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --bar: 72px;
+  --gap: clamp(18px, 3vw, 44px);
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --paper: #12252c;
+  --panel: #1c333a;
+  --wash: #172d34;
+  --ink: #fff5dc;
+  --body: #e3e7da;
+  --muted: #bbc9bf;
+  --rule: #42575a;
+  --rail: #91a9a2;
+  --red: #ff987a;
+  --red-wash: #3c302e;
+  --teal: #93d9cc;
+  --teal-wash: #233f40;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--body);
+  font: 16px/1.75 var(--sans); -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+  text-spacing-trim: space-all;
+}
+h1,h2,h3,h4,p,ul,ol,figure { margin: 0; }
+h1,h2,h3,h4,b,strong { color: var(--ink); }
+ul,ol { padding-inline-start: 1.25em; }
+li::marker { color: var(--red); }
+a { color: var(--teal); text-underline-offset: .2em; }
+a:hover { color: var(--red); }
+button,input { font: inherit; color: inherit; }
+button,summary { cursor: pointer; }
+button { background: none; border: 0; padding: 0; }
+button, a, summary, label { touch-action: manipulation; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
+img { display: block; max-width: 100%; }
+svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; flex-shrink: 0; }
+.wrap { width: min(1200px, 88%); margin-inline: auto; }
+:where(section[id], .daymap, #days) { scroll-margin-top: var(--bar); }
+.skip-link { position: fixed; z-index: 2000; left: 12px; top: 12px; transform: translateY(-175%); background: var(--ink); color: var(--paper); padding: .5em 1em; }
+.skip-link:focus { transform: none; }
+
+/* 頁首與索引 */
+.mast { position: sticky; z-index: 1100; top: 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.mast__row, #nav, #guide-links, .brand, .day-menu summary { display: flex; align-items: center; }
+.mast__row { height: var(--bar); position: relative; gap: 28px; color: var(--ink); }
+.mast a, .route a, .hero-actions a { text-decoration: none; color: inherit; }
+.brand { font: 800 23px/1 var(--sans); letter-spacing: -.045em; margin-right: auto; white-space: nowrap; }
+.brand img { margin-right: 10px; }
+.brand span { color: var(--red); margin-left: .26em; font-weight: 600; }
+#nav, #guide-links { gap: clamp(18px, 2.25vw, 36px); font-size: 15px; font-weight: 600; }
+#nav a, .day-menu summary { line-height: 44px; }
+#nav a:hover, .mast button:hover, .day-menu summary:hover, #nav [aria-current], .day-menu:has([aria-current]) summary { color: var(--red); }
+.day-menu { position: relative; }
+.day-menu summary { list-style: none; gap: 10px; }
+summary::-webkit-details-marker { display: none; }
+.day-menu summary::after { content: ""; width: 6px; height: 6px; border: solid; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.day-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
+#day-links { display: grid; left: -24px; width: max-content; }
+.menu-panel:not(#guide-links) { position: absolute; top: calc(100% + 4px); padding: 10px 22px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 20px #17232512; }
+#day-links a > span:first-child { font: 600 13px var(--mono); color: var(--red); margin-right: 16px; }
+.theme-toggle, .menu-toggle { flex-shrink: 0; width: 42px; height: 42px; display: grid; place-items: center; }
+.theme-toggle { border: 1px solid var(--rule); border-radius: 50%; }
+.mobile-overview, .menu-toggle, [data-theme=dark] .moon, [data-theme=light] .sun { display: none; }
+
+/* 封面跨頁 */
+.hero__spread { display: grid; grid-template-columns: 44% 56%; align-items: center; padding-block: clamp(32px, 3.8vw, 60px) 10px; }
+.hero__copy { z-index: 1; padding-block: 14px; }
+.dateline { color: var(--red); font-size: 15px; font-weight: 600; letter-spacing: .08em; display: flex; align-items: center; gap: 16px; }
+.dateline span { font: 700 16px/1.2 var(--mono); letter-spacing: .045em; display: flex; align-items: center; gap: inherit; }
+.dateline span::after { content: ""; height: 14px; border-right: 1px solid; opacity: .55; }
+h1 { display: flex; align-items: center; gap: .21em; margin: 16px 0 14px -.025em; font: 700 clamp(44px, 5.3vw, 72px)/1.24 var(--serif); letter-spacing: -.012em; white-space: nowrap; }
+.seal { font-size: .27em; writing-mode: vertical-rl; color: var(--red); letter-spacing: .08em; line-height: 1.05; padding: .18em .12em .12em; border: 2px solid; border-radius: .16em; transform: rotate(5deg); }
+.lede { font-size: clamp(16px, 1.34vw, 18px); color: var(--body); }
+.lede span { display: inline-block; }
+.hero-actions { display: flex; align-items: center; gap: 16px; margin-top: 30px; }
+.hero-actions a { min-height: 48px; padding: 0 22px; border-radius: 7px; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; border: 1px solid var(--rail); color: var(--ink); }
+.hero-actions .primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.hero-actions a:hover { border-color: var(--red); color: var(--red); }
+.hero-actions .primary:hover { background: var(--red); color: var(--paper); }
+.panorama { width: 104%; max-width: none; height: auto; justify-self: end; }
+[data-theme=dark] .panorama { filter: saturate(.88) brightness(.9); }
+
+/* 車窗下方的五站，圖片位置只跟游標和鍵盤焦點變動。 */
+.route { --car: clamp(84px, 9.4vw, 134px); position: relative; padding-bottom: 34px; color: var(--ink); }
+.track { position: absolute; top: 46px; height: 6px; left: 10%; right: 10%; border-block: 1px solid var(--rail); background: repeating-linear-gradient(90deg, var(--rail) 0 2px, transparent 2px 9px); pointer-events: none; }
+.train { position: absolute; left: calc(var(--station, 0) * 100%); bottom: 4px; width: var(--car); height: auto; max-width: none; z-index: 1; transform: translateX(-50%); }
+@supports (width: 1cqw) {
+  .track { container-type: inline-size; }
+  .train { left: 0; transform: translateX(calc(var(--station, 0) * 100cqw - 50% + var(--shift, 0px))); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .train { transition: transform .48s cubic-bezier(.16,.76,.28,1); }
+}
+#stations { display: grid; grid-template-columns: repeat(5,1fr); }
+#stations a { position: relative; text-align: center; padding-top: 72px; border-radius: 5px; }
+#stations a::before { content: ""; position: absolute; top: 49px; left: 50%; transform: translate(-50%,-50%); width: 10px; height: 10px; border-radius: 50%; border: 3px solid; background: var(--paper); }
+#stations .date { color: var(--muted); font: 600 13px/1.5 var(--mono); letter-spacing: .025em; }
+#stations .date span { font-family: var(--sans); }
+#stations .name { font-size: 19px; margin-top: 3px; font-weight: 700; }
+#stations a.current, #stations a.current .date { color: var(--red); }
+#stations a.current::before { background: var(--red); box-shadow: inset 0 0 0 2px var(--paper); }
+#stations b { margin-right: 9px; }
+#stations .date span { font-weight: 400; margin-right: -6px; }
+
+/* 章節 */
+section[id] { padding-block: clamp(40px, 5.4vw, 80px); border-top: 1px solid var(--rule); }
+#overview, #tickets, #checklist, #glossary { background: var(--wash); }
+#overview { padding-top: 38px; }
+.sec-head { display: flex; gap: 14px; align-items: baseline; margin-bottom: 26px; flex-wrap: wrap; }
+.sec-head h2 { order: -1; font: 700 clamp(28px, 2.6vw, 36px)/1.35 var(--serif); }
+.sec-head .no { font: 700 13px var(--mono); letter-spacing: .1em; color: var(--red); }
+.sec-head .sub, .countdown { margin-left: auto; font-size: 14px; color: var(--muted); }
+.countdown { display: flex; align-items: center; gap: 8px; align-self: center; font-size: 15px; color: var(--body); }
+.countdown b { font: 700 22px var(--mono); color: var(--red); }
+.serif { font: 700 23px/1.5 var(--serif); margin: 36px 0 16px; }
+.flight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.booking { padding: 20px 26px 22px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; }
+.booking h3 { display: flex; gap: 12px; align-items: center; font-size: 20px; padding-bottom: 14px; border-bottom: 1px dashed var(--rule); }
+.booking h3 svg { color: var(--red); }
+.booking small { color: var(--muted); font-size: 14px; font-weight: 400; }
+.booking h3 small { margin-left: auto; }
+.flight { display: grid; grid-template-columns: 92px 1fr; gap: 6px 16px; padding-block: 17px; }
+.flight+.flight { border-top: 1px solid var(--rule); }
+.flight__code strong { font: 700 21px var(--mono); }
+.flight__code small { display: block; }
+.flight__time { color: var(--ink); font: 700 clamp(14px, 1.25vw, 18px)/1.6 var(--mono); }
+.flight__note, .flight__date { color: var(--muted); font-size: 14px; }
+.flight__date { grid-column: 1; grid-row: 2; white-space: nowrap; font-size: 13px; }
+.flight > :nth-child(2) { grid-row: 1 / span 2; grid-column: 2; }
+#hotel-name { font-weight: 700; margin: 16px 0 10px; color: var(--ink); }
+.kv { display: grid; grid-template-columns: 3em 1fr; padding: 4px 0; font-size: 15px; }
+.kv b { font-weight: 500; color: var(--muted); }
+.alert, .banner, .decision { background: var(--red-wash); padding: 16px 20px; margin-top: 18px; border-radius: 7px; }
+.alert { display: flex; gap: 12px; font-size: 15px; }
+.alert .ico { color: var(--red); border: 1.5px solid var(--red); text-align: center; line-height: 19px; width: 21px; height: 21px; flex: none; border-radius: 50%; font-weight: bold; margin-top: 3px; }
+details:not(.day-menu) > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--teal); font-weight: 600; font-size: 15px; list-style: none; }
+details:not(.day-menu) > summary::after { content: "+"; font: 20px/1 var(--mono); }
+details:not(.day-menu)[open] > summary::after { content: "−"; }
+details:not(.day-menu) > summary:hover { color: var(--red); }
+.acc-notes { border-top: 1px dashed var(--rule); padding-top: 8px; }
+
+/* 每日章節 */
+.day__head { display: flex; align-items: center; gap: 24px; }
+.day__no { flex: none; white-space: nowrap; text-align: center; padding-right: 24px; border-right: 1px solid var(--rule); color: var(--red); }
+.day__no b { display: block; font: 700 48px/1 var(--mono); color: inherit; letter-spacing: -.08em; }
+.day__no small { font: 700 14px/1 var(--mono); letter-spacing: .2em; }
+.day__title .date { font: 600 14px/1.6 var(--sans); color: var(--muted); margin-bottom: 7px; }
+.day h2 { font-size: clamp(24px, 2.1vw, 32px); line-height: 1.5; letter-spacing: -.02em; text-wrap: pretty; }
+.day__intro, .decision { margin-block: 20px 24px; }
+.gallery { display: grid; gap: 14px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin-block: 30px 32px; }
+.gallery img { width: 100%; height: clamp(170px, 17vw, 240px); object-fit: cover; border-radius: 7px; }
+.gallery figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.day__body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.plan-host:only-child { grid-column: 1/-1; }
+.timeline, .mealacc__list { padding: 0; list-style: none; }
+.tl { display: grid; grid-template-columns: 115px 1fr; column-gap: 23px; }
+.tl__time { font: 700 16px/1.9 var(--mono); text-align: right; color: var(--ink); }
+.tl__body { position: relative; padding: 0 0 30px 24px; border-left: 1px solid var(--rule); min-width: 0; }
+.tl:last-child .tl__body { border-left-color: transparent; padding-bottom: 0; }
+.tl__body::before { position: absolute; content: ""; left: -6px; top: 9px; width: 8px; height: 8px; border: 2px solid var(--c); background: var(--paper); border-radius: 50%; }
+.tl__act { color: var(--ink); font-size: 18px; line-height: 1.7; font-weight: 600; }
+.pin { display: inline-grid; vertical-align: middle; place-items: center; width: 34px; height: 32px; margin-left: 4px; }
+.tl__tr, .tl__note, .tl__one, .tl__more li, .notes li { font-size: 15px; margin-top: 6px; }
+.tl__tr { color: var(--muted); }
+.mode, .tag-opt, .pick, .badge { font-size: 13px; border-radius: 4px; padding: 3px 7px; line-height: 1.5; margin-right: 7px; color: var(--teal); background: var(--teal-wash); }
+.tag-opt, .pick { margin-left: 7px; }
+.pick, .todo { color: var(--red); background: var(--red-wash); }
+.plans { display: flex; gap: 14px; margin-bottom: 16px; }
+.plan-tab { border: 1px solid var(--rule); padding: 8px 18px; border-radius: 6px; }
+.plan-tab.on { background: var(--ink); color: var(--paper); }
+.plan-name { font-weight: bold; margin-bottom: 16px; }
+.mealacc { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 16px; margin-top: 10px; }
+.mealacc summary { flex-wrap: wrap; padding: 5px 0; }
+.mealacc__slot { color: var(--red); }
+.mealacc__n { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
+.mealacc__list li { padding-block: 14px; border-top: 1px dashed var(--rule); font-size: 15px; }
+.mealacc .nm { color: var(--ink); font-size: 17px; font-weight: 700; }
+.mealacc .dt, .mealacc .note { color: var(--muted); font-size: 14px; }
+.mealacc .dsc { margin: 5px 0; }
+.mtag { font-weight: 600; line-height: 2.2; }
+button.mtag { text-decoration: underline; color: var(--teal); text-underline-offset: 3px; }
+.lk, .food-links { display: flex; flex-wrap: wrap; column-gap: 14px; line-height: 2; }
+.map-jump { display: none; }
+.daymap { position: sticky; top: calc(var(--bar) + 20px); padding: 18px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+.daymap__head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+.daymap__head span { color: var(--muted); font-size: 13px; }
+.daymap__canvas { isolation: isolate; height: clamp(230px, 34vh, 350px); margin-block: 14px; background: var(--wash); border-radius: 6px; }
+.daymap__canvas:not(.leaflet-container) { display: grid; place-content: center; text-align: center; padding: 24px; }
+.daymap__canvas.unavailable { height: auto; font-size: 14px; color: var(--muted); }
+.daymap__chips { display: flex; flex-wrap: wrap; gap: 5px 16px; }
+.daymap__chips a { font-size: 14px; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; text-decoration: none; }
+.daymap__chips i, .dmk span { border-radius: 50%; color: white; background: #19323b; box-shadow: 0 0 0 1px white; font: 600 12px/22px var(--mono); width: 22px; text-align: center; flex: none; display: block; }
+
+/* 車票、實用情報和行前核對 */
+.table-wrap { border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); overflow: hidden; }
+table { width: 100%; font-size: 15px; border-collapse: collapse; }
+th, td { padding: 13px 16px; text-align: left; }
+thead { background: var(--ink); color: var(--paper); }
+th { white-space: nowrap; }
+tr+tr { border-top: 1px solid var(--rule); }
+td:first-child { font-weight: bold; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fare { font-family: var(--mono); }
+td.note { color: var(--muted); font-size: 14px; }
+.sec-notes { margin-top: 16px; font-size: 15px; }
+.sec-notes li, .taxcard li, .taxintro li, .decision li { margin-block: 8px; }
+.taxgrid, .transfer-grid, .tix, .food-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.transfer, .tix .t, .taxcard, .food-card, .check, .open { border: 1px solid var(--rule); background: var(--panel); border-radius: 10px; padding: 20px 22px; font-size: 15px; }
+.transfer .t, .tix .n, .taxcard h3, .food-zh { color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1.5; margin-bottom: 6px; }
+.practices > div { display: flex; align-items: baseline; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+.practices .n { flex: 0 0 36px; color: var(--red); font: 700 16px var(--mono); }
+.tix a, .transfer a { display: inline-block; margin-right: 10px; margin-top: 6px; }
+.taxgrid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 24px; }
+.check, .open { font-size: 16px; padding: 24px 30px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.bar { margin-block: 8px 16px; height: 6px; border-radius: 8px; background: var(--wash); }
+.bar i { height: 100%; display: block; background: var(--teal); border-radius: inherit; }
+#checklist-body label, .open .row { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; }
+#checklist-body label { cursor: pointer; }
+#checklist-body input { accent-color: var(--teal); margin: 3px 0 0; width: 21px; height: 21px; flex: none; }
+#checklist-body input:checked+span { text-decoration: line-through; color: var(--muted); }
+#checklist-body label+label, .open .row+.row { border-top: 1px solid var(--rule); }
+.badge { flex: none; font-weight: bold; }
+
+/* 美食 */
+.food-bar { position: sticky; top: var(--bar); z-index: 2; padding: 12px 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.food-row, .food-chips, .food-card__head, .food-foot { display: flex; align-items: center; gap: 8px; }
+.food-row { margin-bottom: 8px; gap: 18px; }
+.food-chips { flex-wrap: wrap; }
+.food-chip { flex: none; border-radius: 5px; font-size: 14px; padding: 6px 12px; line-height: 26px; color: var(--body); }
+.food-chip:hover { background: var(--wash); }
+.food-chip.on { color: var(--paper); background: var(--ink); font-weight: 600; }
+.food-chip__dot, .food-tag__dot { display: inline-block; background: var(--rc); width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+.food-search, .food-select { margin-left: auto; width: min(30%,320px); min-height: 42px; background: var(--panel); border: 1px solid var(--rail); border-radius: 7px; padding: 6px 12px; min-width: 0; }
+.food-select { display: none; color: var(--ink); font: inherit; }
+.food-search::placeholder { color: var(--muted); opacity: 1; }
+.food-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.food-grid { margin-top: 22px; }
+.food-card { display: flex; flex-direction: column; scroll-margin-top: calc(var(--bar) + 180px); }
+.food-card__head, .food-foot { justify-content: space-between; align-items: flex-start; }
+.food-card__head { flex-wrap: wrap; }
+.food-names { flex: 1 0 55%; }
+.food-ja, .food-tag, .food-note { color: var(--muted); font-size: 14px; }
+.food-cat { color: var(--teal); margin-top: 12px; font-size: 14px; }
+.food-sig { font-weight: bold; margin: 4px 0; }
+.food-note__short { display: none; }
+.food-note { padding-bottom: 14px; }
+.food-foot { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--rule); align-items: baseline; flex-wrap: wrap; font-size: 14px; }
+.food-empty { padding: 46px 0; text-align: center; }
+.gloss { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); column-gap: 36px; }
+.gloss > div { padding-block: 12px; display: flex; gap: 12px; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); }
+.jp { color: var(--ink); font-weight: 600; }
+.zh { text-align: right; font-size: 14px; color: var(--muted); }
+footer { font-size: 14px; padding-block: 46px 30px; border-top: 1px solid var(--rule); color: var(--muted); }
+.foot-top, .foot-cols, .foot-bottom { display: flex; gap: 36px; flex-wrap: wrap; justify-content: space-between; }
+.foot-word { font: 700 26px var(--sans); letter-spacing: -.04em; color: var(--ink); }
+.foot-word span { color: var(--red); }
+.foot-cols a { display: block; padding-block: 3px; text-decoration: none; }
+.foot-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; margin-block: 28px; border-block: 1px solid var(--rule); padding-block: 24px; }
+.credits { columns: 2; font-size: 13px; }
+.credits > div { break-inside: avoid; margin-block: 5px; }
+footer h3 { font-size: 15px; }
+footer h3, .foot-note p { margin-bottom: 8px; }
+
+@media screen and (max-width: 1080px) {
+  .wrap { width: 92%; }
+  .mast__row { gap: 18px; }
+  #nav, #guide-links { gap: 18px; font-size: 14px; }
+  .hero__spread { grid-template-columns: 46% 54%; }
+  .panorama { width: 100%; }
+  .hero-actions { margin-top: 20px; }
+  #stations .name { font-size: 17px; }
+  #stations .date { font-size: 12px; }
+  .booking { padding-inline: 20px; }
+  .flight-grid { gap: 16px; }
+  .flight { gap: 5px 10px; }
+  .day__body { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .tl { grid-template-columns: 99px 1fr; gap: 14px; }
+  .tl__time { font-size: 14px; }
+  .tl__body { padding-left: 16px; }
+  .gloss, .tix, .transfer-grid, .food-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 900px) {
+  :root { --bar: 62px; }
+  .mast__row { gap: 14px; }
+  .menu-toggle { display: grid; }
+  .mobile-overview { display: block; grid-column: 1/-1; border-bottom: 1px solid var(--rule); }
+  .overview-link { display: none; }
+  .theme-toggle { border: none; }
+  #guide-links { display: none; position: absolute; top: 100%; right: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; box-shadow: 0 8px 20px #17232512; gap: 0; }
+  .expanded #guide-links { display: grid; grid-template-columns: 1fr 1fr; }
+  #guide-links a { padding: 0 16px; }
+  #day-links { left: auto; right: 0; }
+  .day__body { display: block; }
+  .daymap { position: static; margin-top: 24px; scroll-margin-top: calc(var(--bar) + 12px); }
+  .map-jump { display: inline-flex; align-items: center; min-height: 44px; flex: none; font-size: 14px; }
+  .day__title { flex: 1; }
+  .day__head { gap: 18px; }
+  .flight-grid { grid-template-columns: 1fr; }
+  .flight__time { font-size: 17px; }
+  .food-bar > .food-chips { display: none; }
+  .food-row { flex-wrap: wrap; gap: 10px; margin-bottom: 0; }
+  .food-select { display: block; width: 120px; }
+  .food-chips { gap: 4px; }
+  .food-chip { padding-inline: 10px; min-height: 42px; }
+  .food-search { flex: 1; }
+  .foot-grid { grid-template-columns: 1fr; }
+  #stations b { display: block; margin: 0; }
+}
+@media screen and (max-width: 740px) {
+  .wrap { width: calc(100% - 36px); }
+  .brand { font-size: 18px; }
+  .brand img { width: 30px; height: 30px; margin-right: 7px; }
+  .mast__row { gap: 4px; }
+  .theme-toggle, .menu-toggle { width: 38px; }
+  #nav { margin-right: 5px; }
+  .hero__spread { display: flex; flex-direction: column; padding: 32px 0 0; }
+  .hero__copy { text-align: center; width: 100%; padding: 0; }
+  .dateline, .hero-actions, h1 { justify-content: center; }
+  .dateline, .dateline span { gap: 12px; font-size: 13px; }
+  h1 { font-size: clamp(36px, 10.8vw, 58px); margin: 12px 0 10px; }
+  .lede { font-size: 15px; }
+  .hero-actions { margin-top: 18px; gap: 12px; }
+  .hero-actions a { padding-inline: 17px; min-height: 44px; font-size: 15px; gap: 8px; }
+  .panorama { width: min(100%, 490px); margin: 18px auto 0; }
+  .route { --car: clamp(52px, 17vw, 80px); padding-block: 0 20px; }
+  .track { top: 33px; height: 5px; background-size: 6px 100%; }
+  .train { bottom: 4px; }
+  #stations a { padding-top: 51px; }
+  #stations a::before { top: 35px; width: 8px; height: 8px; border-width: 2px; }
+  #stations .stop-name, #stations .date span, #stations .date b { display: none; }
+  #stations .name { font-size: 15px; }
+  #overview { padding-top: 26px; }
+  .sec-head { margin-bottom: 20px; gap: 5px 10px; }
+  .sec-head .no { font-size: 11px; }
+  .sec-head .sub { flex-basis: 100%; }
+  .countdown { font-size: 13px; }
+  .countdown b { font-size: 18px; }
+  .booking { padding: 16px; }
+  .booking h3 { font-size: 18px; }
+  .flight { grid-template-columns: 66px 1fr; }
+  .flight__time { font-size: 14px; }
+  .flight__date { grid-column: 1/-1; grid-row: 1; }
+  .flight > :nth-child(2) { grid-row: 2; }
+  .flight__code small { font-size: 12px; }
+  .day__head { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .day__no { text-align: left; border: none; padding: 0; display: flex; align-items: baseline; gap: 6px; }
+  .day__no b { font-size: 30px; }
+  .day__title { grid-row: 2; grid-column: 1/-1; }
+  .day h2 { font-size: 21px; }
+  .gallery { margin-block: 18px 26px; gap: 8px; }
+  .gallery img { height: 27vw; }
+  .gallery figcaption { font-size: 12px; line-height: 1.5; }
+  .tl { display: block; padding-left: 14px; position: relative; }
+  .tl__time { text-align: left; color: var(--teal); padding-left: 16px; font-size: 15px; }
+  .tl__body { padding-bottom: 22px; }
+  .tl__body::before { top: -20px; }
+  .tl__time::before { position: absolute; content: ""; left: 14px; top: 0; height: 30px; border-left: 1px solid var(--rule); }
+  .tl__act { font-size: 17px; }
+  .mealacc { padding-inline: 12px; }
+  .mealacc__pick { order: 1; width: 100%; }
+  .mealacc summary { gap: 4px 8px; }
+  .daymap { padding: 14px; }
+  .daymap__chips a { min-height: 40px; }
+  .table-wrap { background: none; border: none; }
+  table, tbody { display: block; }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; border: 1px solid var(--rule); border-radius: 9px; background: var(--panel); margin-bottom: 12px; padding: 14px 16px; }
+  td { display: block; grid-column: 1/-1; padding: 0; }
+  td:empty { display: none; }
+  td::before { content: attr(data-label); color: var(--muted); margin-right: 12px; font: 14px var(--sans); }
+  td:first-child::before { display: none; }
+  .fare { grid-column: auto; text-align: left; white-space: normal; font-weight: 700; }
+  .gloss, .transfer-grid, .tix, .food-grid, .taxgrid { grid-template-columns: 1fr; }
+  .check, .open, .taxcard, .transfer, .tix .t, .food-card { padding: 16px; }
+  .food-row { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
+  .food-row .food-chips { grid-column: 1/-1; }
+  .food-bar { padding-block: 10px; }
+  .food-search, .food-select { width: 100%; }
+  .food-count { grid-column: 1/-1; font-size: 13px; }
+  .credits { columns: 1; }
+  .foot-bottom { gap: 10px; }
+}
+@media screen and (max-width: 420px) {
+  #overview .no { display: none; }
+  .lede { font-size: 14px; }
+}
+@media screen and (max-width: 365px) {
+  .wrap { width: calc(100% - 28px); }
+  .brand { font-size: 16px; }
+  .brand img { width: 26px; height: 26px; }
+  .day-menu summary { gap: 5px; }
+  .mast__row { gap: 0; }
+  .lede { font-size: 13px; }
+  .hero-actions a { padding-inline: 12px; }
+  .flight { grid-template-columns: 1fr; }
+  .flight > :nth-child(2) { grid-column: 1; grid-row: 3; }
+  .flight__code small { margin-left: 8px; display: inline; }
+  .flight__date { grid-row: 1; }
+}
+
+/* 隨身紙本只保留可攜的行程資訊，列印時由頁面同步展開細節。 */
+@media print {
+  @page { margin: 14mm; }
+  :root, :root[data-theme=dark] {
+    color-scheme: light;
+    --paper: white;
+    --panel: white;
+    --wash: white;
+    --red-wash: white;
+    --teal-wash: white;
+    --ink: black;
+    --red: black;
+    --teal: black;
+    --body: #111;
+    --muted: #333;
+    --rule: #bbb;
+    --bar: 0px;
+  }
+  body { font: 10pt/1.45 var(--sans); }
+  .mast, .skip-link, .panorama, .route, .hero-actions, .gallery, .daymap,
+  .map-jump, .plans, .pin, .food-bar, .food-links, .lk, footer,
+  details:not(.day-menu) > summary::after { display: none; }
+  .wrap { width: 100%; }
+  .hero__spread, .hero__copy, .day__body { display: block; padding: 0; }
+  h1 { font-size: 24pt; margin-block: 5px; }
+  .dateline, .dateline span, .lede { font-size: 10pt; }
+  section[id], #overview { padding-block: 12px; border: 0; }
+  .sec-head, .day__head { margin-bottom: 12px; break-after: avoid; }
+  .sec-head h2, .serif, .day h2 { font-size: 15pt; }
+  .serif { break-after: avoid; margin-block: 14px 8px; }
+  .flight-grid, .transfer-grid, .tix, .taxgrid { gap: 8px; }
+  .booking, .alert, .banner, .decision, .transfer, .check, .open,
+  .taxcard, .tix .t, .food-card { padding: 8px 10px; border-radius: 0; }
+  .booking h3, .flight__code strong, .tl__act, .transfer .t, .taxcard h3, .tix .n { font-size: 11pt; }
+  .flight { grid-template-columns: 92px 1fr; gap: 6px; padding-block: 8px; }
+  .day { break-before: page; }
+  .day__no b { font-size: 24pt; }
+  .tl { grid-template-columns: 100px 1fr; gap: 14px; }
+  .tl__body { padding: 0 0 10px 14px; }
+  .tl__body::before { top: 6px; border-color: black; }
+  details:not(.day-menu) > summary { min-height: 0; font-size: 10pt; break-after: avoid; }
+  .mealacc { margin-top: 4px; padding: 2px 10px; }
+  .mealacc__list li, #checklist-body label, .open .row, .gloss > div, .practices > div { padding-block: 6px; }
+  .tl__act, .tl__time, .day__title { break-after: avoid; }
+  .tl__tr, .tl__note, .tl__one, .tl__more li, .notes li, .taxcard li, .sec-notes li { margin-block: 3px; }
+  .table-wrap { overflow: visible; border-radius: 0; }
+  thead { background: white; color: black; border-bottom: 1px solid; }
+  th, td { padding: 6px; }
+  .flight__time, .flight__note, .flight__date, .booking small, .kv, .alert,
+  .tl__time, .tl__tr, .tl__note, .tl__one, .tl__more li, .notes li,
+  .mealacc .nm, .mealacc .dt, .mealacc .note, .mealacc__list li,
+  table, td.note, .sec-notes, .transfer, .tix .t, .taxcard, .check, .open, .zh { font-size: 10pt; }
+  .mtag, .mode, .pick { font-size: 9pt; padding: 0; line-height: inherit; text-decoration: none; }
+  .food-grid { display: block; columns: 2; column-gap: 10px; margin-top: 0; }
+  .food-card { margin: 0 0 8px; display: block; }
+  .food-card, .food-note, .food-foot, .food-ja, .food-tag, .food-cat { font-size: 9pt; }
+  .food-zh { font-size: 11pt; margin: 0; }
+  .food-note { padding: 0; }
+  .food-cat, .food-foot { margin-top: 3px; padding: 0; border: 0; }
+  .transfer, .tix .t, .food-card, .check label, .open .row, .gloss > div,
+  tr, .tl:not(:has(.mealacc)), .mealacc__list li, .taxcard, .alert { break-inside: avoid; }
+}
