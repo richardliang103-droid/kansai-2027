@@ -15,7 +15,7 @@
    筆記一存檔，2 秒內自動重建；重新整理瀏覽器即可看到。
 
 建置前會驗證天數、日期、行程列、餐點與美食卡；資料為空會直接失敗，不再產生空網站。
-回歸測試：`python3 -m unittest discover -s tests -v`。
+執行 `python3 -B -m unittest discover -s tests -v` 可檢查解析器、餐廳捷徑與網站輸出。測試需要 Python 3 與 Node.js，無須安裝前端套件。沒有 Obsidian 原稿時，測試會沿用 `index.html` 的公開行程與已渲染的美食區段，確認其餘版型和建置腳本一致。
 
 > `refs/site/index.html` 只會在 `KANSAI_USE_SNAPSHOT=1` 時當作來源；預設一律讀 Obsidian Markdown，避免舊 snapshot 蓋掉新內容。
 
@@ -42,12 +42,14 @@
 
 標題層級或欄位順序改了，parser 會抓不到；改格式時同步改 `build_site.py`。
 
-## 網站功能
+## 關西旅行手帖
 
-- 首屏大圖、倒數天數、四張摘要卡
-- 每日一區：大圖組、時間軸、Plan A/B 切換、用餐候選（含官方連結）
-- 交通票價表、門票卡、行前清單（勾選存在瀏覽器 localStorage）、待確認、日語對照
-- 手機版與列印版樣式
+- 封面的五站對應五天行程。滑鼠移到站名或用 `Tab` 聚焦時，電車會靠站。點選、輕觸或按 `Enter` 可直接前往當日。系統設定減少動態效果時，電車直接定位。
+- 總覽列出航班、住宿與出發提醒。每日行程依時間排列，附照片、可展開的行程細節和用餐候選。筆記有多個方案時可切換 Plan A/B。
+- 桌面版把地圖放在時間軸旁，手機版可點「本日地圖」。捲動到附近才下載 Leaflet 與 OpenStreetMap 圖磚，載入失敗時仍列出地點和 Google 地圖連結。
+- 可從餐廳標籤跳到美食清單，也能按城市、類型與關鍵字交叉篩選。手機版以系統選單挑選餐點類型。`Esc` 可清除搜尋或收起頁首選單。
+- 交通票價表在手機上改為分段顯示。另有門票、退稅、行前清單、待確認事項和日語對照。
+- 列印使用白底黑字，自動展開行程與餐廳細節，結束後恢復原狀。美食區只列印目前符合篩選條件的店家。
 
 ## 餐點說明（meal_desc.json）
 
@@ -57,7 +59,7 @@
 
 `fetch_images.py` 會從 Wikimedia Commons 抓圖並寫入 `assets/img/credits.json`（作者、授權、原始頁）。
 要換圖：把同名 `.jpg` 覆蓋進 `assets/img/`，或改 `site_meta.json` 的 `days.*.gallery` 與 `captions`。
-首圖固定在 CSS `.hero__img`（`assets/img/hero.jpg`）。
+分享連結的預覽圖沿用 `assets/img/hero.jpg`。封面風景為使用 OpenAI ImageGen 製作的關西插畫，依螢幕選用 `assets/img/kansai-1200.webp` 或 `assets/img/kansai.webp`。`assets/rail.svg` 是站徽，`assets/express.svg` 是兩節電車。
 
 ## 部署（已上線）
 
@@ -78,26 +80,13 @@
 ## 已知限制
 
 - 解析依賴 Markdown 格式，不是通用 parser。
-- 倒數以裝置時間計算，出遊後會顯示「—」。
+- 倒數以臺灣時間的出發日為準，當天顯示「今天出發」，之後顯示行程天數。
 - 勾選狀態只存在單一瀏覽器，不會同步回 Obsidian。
-- 圖片為 Wikimedia Commons 的公開授權照片，與實際 2027 現場樣貌可能有落差。
+- 每日景點照片來自 Wikimedia Commons，與 2027 年現場樣貌可能有落差。
 
+## 版型與字型
 
-## 視覺系統（KANSAI RAIL 2027）
-
-視覺系統採用 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 的 **linear.app DESIGN.md**：近黑畫布 `#010102`、四階 surface 面板、1px hairline、單一薰衣草藍 `#5E6AD2`、Inter 600 負字距大標、8/12/16px 圓角。
-
-- 色彩：canvas `#010102`、surface-1 `#0F1011`、surface-2 `#141516`、hairline `#23252A`、ink `#F7F8F8`、accent `#5E6AD2`
-- 字體：Inter 400/500/600（拉丁與數字）、Noto Sans TC、JetBrains Mono（時刻／票價）
-- 規則：surface ladder 分層、1px hairline、無陰影、單一 accent；按鈕 8px、卡片 12px、面板 16px
-- 元件：首屏＝display 大標＋CTA＋資訊面板；每日＝surface-1 app 面板；時間軸＝髮絲線＋藍點列表；用餐＝面板卡；交通＝資料表（大人／小孩右對齊等寬數字）
-- 改色只改 `site_meta.json` 的 `day_colors` 與 CSS `:root`
-
-
-
-## 佈景主題
-
-- 右上角切換鈕：Light / Dark，狀態存在 `localStorage("kansai-theme")`，重整後保留
-- 首次造訪跟隨系統 `prefers-color-scheme`，預設深色
-- 淺色版沿用 Linear 的 inverse token（白底、`#F5F6F6` 面板、`#E6E7EB` hairline），accent 不變
-- 列印一律強制白底黑字，不受當前模式影響
+- `build_site.py` 包含 HTML 版型與原生 JavaScript。改版後請重建並一併提交 `index.html`。預覽或分享時請保留相鄰的 `assets/` 目錄。
+- 紙色、墨色、朱紅與間距設定在 `assets/guide.css` 的 `:root`，每日時間軸的節點色取自 `site_meta.json` 的 `day_colors`。
+- 首次瀏覽跟隨系統深淺色。手動選擇的主題與行前勾選狀態分別存於 `localStorage` 的 `kansai-theme` 和 `kansai2027-check`。
+- 標題使用 [Noto Serif CJK TC Bold](https://github.com/notofonts/noto-cjk/tree/main/Serif) 的本機字型子集 `assets/fonts/kansai-serif.woff2`，授權見 [SIL OFL 1.1](assets/fonts/OFL.txt)。新增標題用字時，未收錄的字會使用系統明體。內文與數字使用系統字型。
