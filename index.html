@@ -630,17 +630,29 @@ DATA.days.forEach(d=>{
 });
 // 在旅途中只下載捲動到附近的地圖。沒有網路時保留原始地點連結。
 function loadLeaflet() {
-  const css = document.createElement("link");
-  css.rel = "stylesheet";
-  css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-  const script = document.createElement("script");
-  script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-  const loaded = [css,script].map(node => new Promise((resolve, reject) => {
+  const nodes = [];
+  if (!$('link[data-leaflet]')) {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.dataset.leaflet = "";
+    css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    nodes.push(css);
+  }
+  if (!window.L) {
+    const script = document.createElement("script");
+    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    nodes.push(script);
+  }
+  const loaded = nodes.map(node => new Promise((resolve, reject) => {
     node.onload = resolve;
-    node.onerror = reject;
+    node.onerror = () => { node.remove(); reject(new Error("leaflet load failed")); };
   }));
-  document.head.append(css, script);
-  return Promise.all(loaded);
+  document.head.append(...nodes);
+  return Promise.allSettled(loaded).then(results => {
+    if (results.every(r => r.status === "fulfilled")) return;
+    leaflet = null;
+    throw new Error("leaflet load failed");
+  });
 }
 let leaflet;
 async function showMap({canvas, stops}) {

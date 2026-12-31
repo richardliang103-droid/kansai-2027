@@ -1205,17 +1205,29 @@ DATA.days.forEach(d=>{
 });
 // 在旅途中只下載捲動到附近的地圖。沒有網路時保留原始地點連結。
 function loadLeaflet() {
-  const css = document.createElement("link");
-  css.rel = "stylesheet";
-  css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-  const script = document.createElement("script");
-  script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-  const loaded = [css,script].map(node => new Promise((resolve, reject) => {
+  const nodes = [];
+  if (!$('link[data-leaflet]')) {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.dataset.leaflet = "";
+    css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    nodes.push(css);
+  }
+  if (!window.L) {
+    const script = document.createElement("script");
+    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    nodes.push(script);
+  }
+  const loaded = nodes.map(node => new Promise((resolve, reject) => {
     node.onload = resolve;
-    node.onerror = reject;
+    node.onerror = () => { node.remove(); reject(new Error("leaflet load failed")); };
   }));
-  document.head.append(css, script);
-  return Promise.all(loaded);
+  document.head.append(...nodes);
+  return Promise.allSettled(loaded).then(results => {
+    if (results.every(r => r.status === "fulfilled")) return;
+    leaflet = null;
+    throw new Error("leaflet load failed");
+  });
 }
 let leaflet;
 async function showMap({canvas, stops}) {
@@ -1456,7 +1468,7 @@ def render_food_section(food: list[dict]) -> str:
         '<button type="button" class="food-chip on" data-region="全部" aria-pressed="true">全部</button>'
     ]
     for reg in FOOD_REGIONS:
-        color = FOOD_REGION_COLORS.get(reg, "var(--accent)")
+        color = FOOD_REGION_COLORS.get(reg, "var(--teal)")
         region_chips.append(
             f'<button type="button" class="food-chip" data-region="{escape(reg, quote=True)}" '
             f'style="--rc:{color}" aria-pressed="false">'
@@ -1475,7 +1487,7 @@ def render_food_section(food: list[dict]) -> str:
     cards_html: list[str] = []
     for it in food:
         reg = it["region"]
-        color = FOOD_REGION_COLORS.get(reg, "var(--accent)")
+        color = FOOD_REGION_COLORS.get(reg, "var(--teal)")
         area = it["area"]
         tag_text = f"{reg} · {area}" if area and area != "—" else reg
         note = it["note"]

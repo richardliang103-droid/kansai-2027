@@ -67,6 +67,59 @@ class GuideTests(unittest.TestCase):
         """
         subprocess.run(["node"], input=program, text=True, check=True)
 
+    def test_leaflet_loader_retries_after_failure(self):
+        start = site.HTML.index("function loadLeaflet()")
+        end = site.HTML.index("async function showMap", start)
+        program = """
+        const assert = require('node:assert/strict');
+        let failScript = true;
+        const headChildren = [];
+        const window = {};
+        const document = {
+          createElement(tag) {
+            const node = {
+              tag, dataset: {}, removed: false,
+              remove() {
+                this.removed = true;
+                const i = headChildren.indexOf(this);
+                if (i >= 0) headChildren.splice(i, 1);
+              }
+            };
+            return node;
+          },
+          head: {
+            append(...nodes) {
+              for (const node of nodes) {
+                headChildren.push(node);
+                queueMicrotask(() => {
+                  if (node.tag === 'script' && failScript) {
+                    node.onerror();
+                  } else {
+                    if (node.tag === 'script') window.L = {map() {}};
+                    node.onload();
+                  }
+                });
+              }
+            }
+          }
+        };
+        const $ = sel => sel === 'link[data-leaflet]' ? headChildren.find(n => n.tag === 'link' && 'leaflet' in n.dataset) || null : null;
+        """ + site.HTML[start:end] + """
+        (async () => {
+          await assert.rejects(() => (leaflet ??= loadLeaflet()));
+          assert.equal(leaflet, null);
+          assert.equal(headChildren.filter(n => n.tag === 'link').length, 1);
+          assert.equal(headChildren.filter(n => n.tag === 'script').length, 0);
+
+          failScript = false;
+          await (leaflet ??= loadLeaflet());
+          assert.ok(window.L);
+          assert.equal(headChildren.filter(n => n.tag === 'link').length, 1);
+          assert.equal(headChildren.filter(n => n.tag === 'script').length, 1);
+        })();
+        """
+        subprocess.run(["node"], input=program, text=True, check=True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -172,12 +172,12 @@ details:not(.day-menu) > summary:hover { color: var(--red); }
 .day__no small { font: 700 14px/1 var(--mono); letter-spacing: .2em; }
 .day__title .date { font: 600 14px/1.6 var(--sans); color: var(--muted); margin-bottom: 7px; }
 .day h2 { font-size: clamp(24px, 2.1vw, 32px); line-height: 1.5; letter-spacing: -.02em; text-wrap: pretty; }
-.day__intro, .decision { margin-top: 20px; }
+.day__intro, .decision { margin-block: 20px 24px; }
 .gallery { display: grid; gap: 14px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin-block: 30px 32px; }
 .gallery img { width: 100%; height: clamp(170px, 17vw, 240px); object-fit: cover; border-radius: 7px; }
 .gallery figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .day__body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
-.plan-host:only-child, .decision { grid-column: 1/-1; }
+.plan-host:only-child { grid-column: 1/-1; }
 .timeline, .mealacc__list { padding: 0; list-style: none; }
 .tl { display: grid; grid-template-columns: 115px 1fr; column-gap: 23px; }
 .tl__time { font: 700 16px/1.9 var(--mono); text-align: right; color: var(--ink); }
